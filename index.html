@@ -783,20 +783,30 @@
       })
     ];
 
-    function setMode(mode) {
+        function setMode(mode) {
       currentMode = mode;
       const isVeh = mode === 'vehicle';
-      document.getElementById('btnModePerson').classList.toggle('active', !isVeh);
-      document.getElementById('btnModeVehicle').classList.toggle('active', isVeh);
-      document.getElementById('personControls').classList.toggle('hidden', isVeh);
-      document.getElementById('personPreviewWrap').classList.toggle('hidden', isVeh);
-      document.getElementById('vehicleControls').classList.toggle('hidden', !isVeh);
-      document.getElementById('vehiclePreviewWrap').classList.toggle('hidden', !isVeh);
+      document.getElementById('btnModePerson')?.classList.toggle('active', !isVeh);
+      document.getElementById('btnModeVehicle')?.classList.toggle('active', isVeh);
+      document.getElementById('personControls')?.classList.toggle('hidden', isVeh);
+      document.getElementById('personPreviewWrap')?.classList.toggle('hidden', isVeh);
+      document.getElementById('vehicleControls')?.classList.toggle('hidden', !isVeh);
+      document.getElementById('vehiclePreviewWrap')?.classList.toggle('hidden', !isVeh);
       document.body.classList.toggle('print-landscape', isVeh);
-      document.getElementById('headerTitle').textContent = isVeh ? 'ออกแบบบัตรอนุญาตสำหรับยานพาหนะ' : 'ออกแบบบัตรอนุญาตสำหรับบุคคล';
-      document.getElementById('headerSub').textContent = isVeh ? 'ท่าอากาศยานน่านนคร (A4 แนวนอน : 2 บล็อก)' : 'ท่าอากาศยานน่านนคร (A4 : 9 บล็อก)';
+
+      const headerTitle = document.getElementById('headerTitle');
+      if (headerTitle) {
+        headerTitle.textContent = isVeh ? 'ออกแบบบัตรอนุญาตสำหรับยานพาหนะ' : 'ออกแบบบัตรอนุญาตสำหรับบุคคล';
+      }
+
+      const headerSub = document.getElementById('headerSub');
+      if (headerSub) {
+        headerSub.textContent = isVeh ? 'ท่าอากาศยานน่านนคร (A4 แนวนอน : 2 บล็อก)' : 'ท่าอากาศยานน่านนคร (A4 : 9 บล็อก)';
+      }
+
       if (isVeh) { renderVeh(); renderVehList(); } else { renderAll(); }
     }
+
 
     function hasSupabase() { return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY); }
     function setStatus(msg) { document.getElementById('dbStatus').textContent = msg; }
