@@ -854,17 +854,31 @@
       } catch {}
     }
     async function savePersistentSignerToSupabase() {
-      if (!hasSupabase()) return;
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}`, {
-          method: 'POST',
-          headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify({ id: SUPABASE_SETTINGS_ID, signer_title: globalSigner, signature_data: globalSignerSig, signer_height: globalSignerHeight, show_signature: showGlobalSignerSig, updated_at: new Date().toISOString() })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setSignerStatus('ซิงก์ลายเซ็นขึ้น Supabase แล้ว');
-      } catch (err) { setSignerStatus(`ซิงก์ Supabase ไม่สำเร็จ (${err.message})`); }
-    }
+  if (!hasSupabase()) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        id: SUPABASE_SETTINGS_ID,
+        signer_title: globalSigner,
+        signature_data: globalSignerSig,
+        signer_height: globalSignerHeight,
+        show_signature: showGlobalSignerSig,
+        updated_at: new Date().toISOString()
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    setSignerStatus('ซิงก์ลายเซ็นขึ้น Supabase แล้ว');
+  } catch (err) {
+    setSignerStatus(`ซิงก์ Supabase ไม่สำเร็จ (${err.message})`);
+  }
+}
     function scheduleSignerSupabaseSync() { if (!hasSupabase()) return; clearTimeout(signerSaveTimer); signerSaveTimer = setTimeout(() => savePersistentSignerToSupabase(), 600); }
     async function loadPersistentSignerFromSupabase() {
       if (!hasSupabase()) return;
