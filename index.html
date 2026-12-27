@@ -331,6 +331,7 @@
       .photo-box.placeholder, .qr-box.placeholder { border: none; }
     }
   </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -722,9 +723,9 @@
     </div>
   </main>
 
-  <script>
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
+ <script>
+    const SUPABASE_URL = 'https://scuwoftxdbrxcslzkfw.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_s47pILJwNnj8OjZceOlPsQ_kYVZ1Od0';
     const SUPABASE_BATCHES_TABLE = 'access_pass_batches';
     const SUPABASE_SETTINGS_TABLE = 'signer_settings';
     const SUPABASE_SETTINGS_ID = 'default';
@@ -735,6 +736,13 @@
     const LOCAL_SIGNER_KEY = 'nan_pass_global_signer_v1';
     const VEH2_AUTO_KEY = 'nan_vehicle2_autosave_v1';
     const VEH2_DB_KEY = 'nan_vehicle2_batches_v1';
+
+    // เพิ่ม 2 บรรทัดนี้ต่อท้ายได้เลย
+    const SUPABASE_STORAGE_BUCKET = 'id-photos';
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
 
     let currentMode = 'person';
     let currentBatchId = null, currentBatchStatus = 'draft';
