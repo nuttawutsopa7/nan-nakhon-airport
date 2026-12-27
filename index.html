@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบออกแบบและพิมพ์บัตรอนุญาตเข้าพื้นที่ ท่าอากาศยานน่านนคร</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --success: #15803d;
+      --card-yellow: #f8eb3a;
+      --card-blue: #1e40af;
+      --card-white: #ffffff;
+      --zone-red: #d92323;
+      --zone-blue: #0284c7;
+    }
+
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
+    body { margin: 0; background: var(--bg); color: #0f172a; display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 430px; min-width: 360px; background: var(--panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; overflow-y: auto;
+    }
+    .sidebar-header {
+      background: var(--primary); color: #ffffff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .sidebar-header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .sidebar-header p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+    .btn-print {
+      background: var(--card-yellow); color: #000000; border: none; border-radius: 6px;
+      padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-print:hover { background: #e5d825; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 16px 0; }
+    .mode-btn {
+      padding: 8px 10px; border-radius: 7px; border: 1.5px solid var(--border);
+      background: #f8fafc; font-size: 12.5px; font-weight: 700; cursor: pointer; color: #334155;
+    }
+    .mode-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .controls { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quick-actions-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    .btn {
+      border: 1px solid var(--border); background: #fff; padding: 7px 10px;
+      border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-danger-outline { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .btn-danger-outline:hover { background: #fee2e2; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-success:hover { background: #166534; }
+
+    .theme-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      border: 2px solid var(--border); background: #fff; padding: 7px 10px;
+      border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .theme-btn.active { border-color: #0f172a; box-shadow: 0 0 0 2px #cbd5e1; }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #000; display: inline-block; }
+
+    .section { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #ffffff; }
+    .section-title { font-size: 13px; font-weight: 700; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    .summary-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 11px; font-weight: 700; }
+    .summary-chip { background: #f1f5f9; color: #334155; border-radius: 999px; padding: 2px 8px; }
+
+    .search-row { display: flex; gap: 6px; margin-top: 8px; }
+    .search-row input { flex: 1; padding: 6px 8px; border: 1px solid var(--border); border-radius: 5px; font-size: 12.5px; }
+    .search-row select { padding: 6px 6px; border: 1px solid var(--border); border-radius: 5px; font-size: 12px; background: #fff; }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-bottom: 10px; }
+    .slot-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .slot-btn {
+      padding: 7px 0; border-radius: 5px; border: 1px dashed #94a3b8;
+      background: #f8fafc; font-size: 12.5px; font-weight: 700; cursor: pointer; color: #475569;
+    }
+    .slot-btn.active-data { border-style: solid; border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .slot-btn.selected { background: #1d4ed8; color: #ffffff; border-style: solid; border-color: #1d4ed8; }
+
+    .form-group { margin-bottom: 8px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 3px; }
+    .form-group input[type="text"], .form-group select {
+      width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 5px; font-size: 13px; background: #fff;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .zones-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+    .zone-input {
+      width: 100%; height: 36px; text-align: center; font-size: 16px; font-weight: 800;
+      border: 2px solid #000; border-radius: 4px; background: #ffffff;
+      color: var(--zone-red, #d92323);
+    }
+    .zone-input.zone-red {
+      background: #ffffff; color: var(--zone-red, #d92323); border-color: var(--zone-red, #d92323);
+    }
+    .zone-input.zone-blue {
+      background: #e0f2fe; color: #0369a1; border-color: var(--zone-blue, #0284c7);
+    }
+    .zone-cell.zone-red {
+      background: var(--zone-red, #d92323); color: #ffffff;
+    }
+    .zone-cell.zone-blue {
+      background: var(--zone-blue, #0284c7); color: #ffffff;
+    }
+
+    .veh-zones-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .veh-zone-inp {
+      width: 56px; height: 38px; text-align: center; font-size: 18px; font-weight: 800;
+      border: 2px solid #0f172a; border-radius: 5px; background: #fff;
+    }
+
+    .file-row { display: flex; gap: 6px; align-items: center; }
+    .file-label {
+      flex: 1; text-align: center; padding: 6px 8px; border: 1px solid var(--border);
+      border-radius: 5px; font-size: 12px; font-weight: 600; background: #f8fafc; cursor: pointer;
+    }
+    .file-label:hover { background: #f1f5f9; }
+    .file-label input { display: none; }
+
+    .sig-preview-box {
+      margin-top: 6px; border: 1px dashed #cbd5e1; border-radius: 6px; background: #f8fafc;
+      min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 4px; overflow: hidden;
+    }
+    .sig-preview-box img { max-height: 38px; max-width: 100%; object-fit: contain; }
+
+    .sync-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .sync-local { background: #f1f5f9; color: #475569; }
+    .sync-cloud { background: #dcfce7; color: #15803d; }
+
+    .checkbox-row {
+      display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700;
+      margin-bottom: 8px; cursor: pointer; color: #0f172a; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 9px;
+    }
+    .checkbox-row input { width: 15px; height: 15px; cursor: pointer; }
+
+    .qr-gen-row { display: flex; gap: 6px; margin-top: 6px; }
+    .qr-gen-row input { flex: 1; padding: 6px 8px; border: 1px solid var(--border); border-radius: 5px; font-size: 12px; }
+
+    .db-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; margin-top: 8px; }
+    .db-item {
+      border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 9px; background: #f8fafc;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px;
+    }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+    .badge-draft { background: #fef3c7; color: #92400e; }
+    .badge-done { background: #dcfce7; color: #166534; }
+    .status-msg { font-size: 12px; color: #475569; margin-top: 6px; min-height: 16px; }
+
+    .preview-area { flex: 1; padding: 24px; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .page-label { font-size: 13px; font-weight: 700; color: #475569; margin-bottom: -16px; text-align: center; }
+
+    /* บัตรบุคคล A4 แนวตั้ง */
+    .a4-page {
+      width: 210mm; height: 297mm; background: #ffffff; padding: 6mm;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4mm;
+      page-break-after: always; break-after: page;
+    }
+    .a4-page:last-of-type { page-break-after: auto; break-after: auto; }
+
+    .id-card-back {
+      width: 100%; height: 100%; background: #ffffff; border: 1.5px solid #000;
+      padding: 3.5mm 3mm 3mm; display: flex; flex-direction: column; justify-content: space-between;
+      color: #000000; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .back-dates {
+      display: flex; justify-content: space-between; align-items: center; gap: 1.5mm;
+      font-size: 6.8pt; font-weight: 700; line-height: 1.2; border-bottom: 1px solid #000;
+      padding-bottom: 1.8mm; margin-bottom: 2mm;
+    }
+    .back-date-item { display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; }
+    .back-date-label { font-size: 6.2pt; font-weight: 700; color: #000; }
+    .back-date-val { font-size: 7.4pt; font-weight: 800; color: #000; min-height: 3.6mm; white-space: nowrap; }
+    .back-warning-title { text-align: center; font-size: 11pt; font-weight: 800; margin: 0.5mm 0 2mm; color: #000; }
+    .back-rules { flex: 1; display: flex; flex-direction: column; gap: 1.6mm; font-size: 7.6pt; font-weight: 600; line-height: 1.32; color: #000; padding: 0 1mm; }
+    .back-rule-item { display: flex; align-items: flex-start; gap: 1.2mm; }
+    .back-rule-num { flex-shrink: 0; font-weight: 700; }
+    .back-footer { text-align: center; font-size: 8.2pt; font-weight: 800; color: #000; margin-top: 2mm; padding-top: 1.5mm; border-top: 1px dashed #64748b; }
+    .print-hide-page { display: none !important; }
+
+    .card-slot { border: 1px dashed #cbd5e1; position: relative; cursor: pointer; background: #fff; overflow: hidden; }
+    .card-slot.selected-ring { outline: 3px solid #2563eb; outline-offset: 1px; }
+    .card-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; gap: 4px; }
+
+    .id-card {
+      width: 100%; height: 100%; background: var(--card-yellow); border: 1.5px solid #000;
+      padding: 2mm 2.5mm 1.8mm; display: flex; flex-direction: column; position: relative; overflow: hidden;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .id-card.theme-blue { background: var(--card-blue); }
+    .id-card.theme-blue .card-title-th, .id-card.theme-blue .card-title-en, .id-card.theme-blue .info-label, .id-card.theme-blue .info-val, .id-card.theme-blue .signer-text { color: #ffffff; }
+    .id-card.theme-blue .signer-img { filter: invert(1) brightness(2); }
+    .id-card.theme-blue .info-val.expire { color: #fde047; }
+    .id-card.theme-blue .photo-box, .id-card.theme-blue .qr-box { color: #e2e8f0; }
+    .id-card.theme-blue .photo-box.placeholder, .id-card.theme-blue .qr-box.placeholder { border-color: rgba(255, 255, 255, 0.7); }
+
+    .card-header { display: flex; align-items: center; gap: 2mm; margin-bottom: 1.8mm; flex-shrink: 0; }
+    .card-logo { width: 13mm; height: 13mm; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .card-title-th { font-size: 11.5pt; font-weight: 800; color: #2f2f2f; line-height: 1.08; }
+    .card-title-en { font-size: 7.2pt; font-weight: 700; color: #2f2f2f; letter-spacing: 0.2px; line-height: 1.08; }
+    .card-top { display: flex; justify-content: space-between; gap: 2.2mm; height: 36mm; flex-shrink: 0; }
+    .photo-box { width: 31mm; flex: 0 0 31mm; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 8pt; color: #475569; }
+    .photo-box.placeholder { border: 1px dashed #64748b; }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .zone-column { width: 15mm; flex: 0 0 15mm; height: 100%; display: flex; flex-direction: column; border: 1.5px solid #000; background: #000; gap: 1px; margin-right: -1.5mm; }
+    .zone-cell { flex: 1; min-height: 0; background: var(--zone-red); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18pt; line-height: 1; }
+    .card-bottom { display: flex; gap: 2.2mm; flex: 1; min-height: 0; align-items: flex-start; margin-top: 2.5mm; }
+    .info-table { flex: 1; min-width: 0; font-size: 6.7pt; line-height: 1.12; margin-left: -3mm; }
+    .info-row { display: flex; align-items: flex-start; margin-bottom: 0.7mm; }
+    .info-label { width: 16.5mm; min-width: 16.5mm; flex-shrink: 0; font-weight: 700; text-align: center; line-height: 1.02; color: #000; }
+    .info-val { flex: 1; min-width: 0; font-weight: 600; color: #111; word-break: break-word; padding-left: 0.1mm; }
+    .info-val.expire { color: #e11d1d; font-weight: 800; font-size: 10.0pt; }
+    .right-bottom { width: 17.5mm; flex: 0 0 17.5mm; display: flex; flex-direction: column; align-items: center; margin-right: -1.5mm; }
+    .qr-box { width: 15mm; height: 15mm; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 6.5pt; color: #333; margin-top: -1.8mm; margin-right: -2.0mm; }
+    .qr-box.placeholder { border: 1px dashed #64748b; }
+    .qr-box img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 1px; }
+    .signer-row { width: 100%; display: flex; justify-content: flex-end; padding-right: 0.5mm; margin-top: auto; padding-top: 0.5mm; }
+    .signer-block { display: inline-flex; flex-direction: column; align-items: center; }
+    .signer-img { max-width: 28mm; height: var(--signer-h, 5.5mm); object-fit: contain; margin-bottom: -0.6mm; transform: translateY(-1.5mm);}
+    .signer-text { text-align: center; font-size: 6.2pt; font-weight: 600; line-height: 1.15; color: #000; white-space: nowrap; }
+
+    /* บัตรรถ A4 แนวนอน : 2 บล็อกต่อหน้า */
+    .a4-landscape-2 {
+      width: 297mm; height: 210mm; background: #ffffff; padding: 8mm 10mm; overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 9mm;
+      page-break-after: always; break-after: page;
+    }
+    .a4-landscape-2:last-of-type { page-break-after: auto; break-after: auto; }
+
+    .veh-slot { width: 100%; height: 100%; cursor: pointer; border: 1px dashed #cbd5e1; overflow: hidden; }
+    .veh-slot.selected-ring { outline: 3px solid #2563eb; outline-offset: 2px; }
+    .veh-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 14px; gap: 4px; background: #f8fafc; }
+
+    .vehicle-card {
+      position: relative; width: 100%; height: 100%; border: 4px solid #e11d1d;
+      overflow: hidden; background: var(--card-white); color: #0f172a;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .vehicle-card.theme-yellow { background: var(--card-yellow); color: #0f172a; }
+    .vehicle-card.theme-blue { background: var(--card-blue); color: #ffffff; }
+    .veh-title {
+      position: absolute; top: 4mm; left: 5mm; right: 5mm;
+      text-align: center; font-size: 22pt; font-weight: 800; line-height: 1.2;
+    }
+    .veh-logo {
+      position: absolute; top: 23mm; left: 5mm;
+      width: 60mm; height: 60mm; border-radius: 50%; object-fit: contain; background: #fff; padding: 1mm;
+    }
+    .veh-expire-box {
+      position: absolute; top: 33mm; right: 6mm; width: 64mm;
+      text-align: center; color: #e11d1d; font-weight: 800; line-height: 1.08;
+    }
+    .vehicle-card.theme-blue .veh-expire-box { color: #fde047; }
+    .veh-expire-label { font-size: 36pt; }
+    .veh-expire-date { font-size: 20pt; margin-top: 2.5mm; }
+    .veh-info {
+      position: absolute; top: 79mm; left: 7mm; right: 7mm;
+      font-size: 14pt; font-weight: 600; line-height: 2; margin-top: 2mm;
+    }
+    .veh-zones-wrap {
+      position: absolute; bottom: 25mm; left: 7mm;
+      display: flex; gap: 2mm; align-items: flex-end; transform: translateY(-10mm);
+    }
+    .veh-zone-box {
+      width: 15.5mm; height: 20.5mm; border: 2px solid #0f172a;
+      background: #fff; color: #0f172a; display: flex; align-items: center; justify-content: center;
+      font-size: 30pt; font-weight: 800;
+    }
+    .veh-plate-box {
+      position: absolute; bottom: 38mm; right: 6mm;
+      width: 54mm; height: 32mm; border: 2.5px solid #0f172a;
+      background: #fff; color: #0f172a; padding: 2mm 3mm;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; font-weight: 800; gap: 1mm; overflow: hidden; transform: translate(4mm, -10mm);
+    }
+    .veh-plate-main { font-size: 24pt; line-height: 1.15; }
+    .veh-plate-sub { font-size: 24pt; line-height: 1.15; }
+    .veh-signer-row {
+      position: absolute; bottom: 3.5mm; right: 5.5mm; left: 5.5mm;
+      height: 32mm; display: flex; justify-content: flex-end; align-items: flex-end;
+      overflow: hidden;
+    }
+    .veh-signer-block {
+      display: inline-flex; flex-direction: column; align-items: center;
+      font-size: 9.5pt; font-weight: 700; line-height: 1.2; text-align: center;
+      max-height: 100%;
+    }
+    .veh-signer-img {
+      max-height: 20mm; height: var(--veh-signer-h, 11mm); width: auto; max-width: 56mm;
+      object-fit: contain; margin-bottom: 1mm; display: block; flex-shrink: 0;
+    }
+    .vehicle-card.theme-blue .veh-signer-img { filter: invert(1) brightness(2); }
+
+    .vehicle-back { width: 100%; height: 100%; border: 4px solid #e11d1d; background: #ffffff; color: #0f172a; padding: 7mm 7.5mm 6mm; display: flex; flex-direction: column; justify-content: space-between; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .veh-back-dates { display: flex; justify-content: space-between; gap: 2mm; font-size: 14pt; font-weight: 700; text-align: center; }
+    .veh-back-title { text-align: center; font-size: 30pt; font-weight: 800; color: #e11d1d; margin: 8mm 0 3mm; }
+    .veh-back-rules { font-size: 14pt; font-weight: 600; line-height: 2.5; flex: 1; }
+    .veh-back-footer { text-align: center; font-size: 20pt; font-weight: 800; color: #e11d1d; }
+
+    .hidden { display: none !important; }
+
+    @page { size: A4 portrait; margin: 0; }
+    body.print-landscape @page { size: A4 landscape; margin: 0; }
+
+    @media print {
+      body { background: #fff; }
+      .sidebar, .mode-switch, .page-label { display: none !important; }
+      .preview-area { padding: 0; gap: 0; overflow: visible; display: block; }
+      .a4-page, .a4-landscape-2 { box-shadow: none; margin: 0; }
+      .card-slot, .veh-slot { border: none; }
+      .card-slot.selected-ring, .veh-slot.selected-ring { outline: none; }
+      .card-empty, .veh-empty { visibility: hidden; }
+      .photo-box.placeholder, .qr-box.placeholder { border: none; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div>
+        <h1 id="headerTitle">ออกแบบบัตรอนุญาตสำหรับบุคคล</h1>
+         </div>
+      <button class="btn-print" onclick="triggerPrint()">พิมพ์</button>
+    </div>
+
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="btnModePerson" onclick="setMode('person')">บัตรบุคคล (แนวตั้ง)</button>
+      <button type="button" class="mode-btn" id="btnModeVehicle" onclick="setMode('vehicle')">บัตรรถ (2 บล็อก/หน้า)</button>
+    </div>
+
+    <!-- โหมดบัตรบุคคล -->
+    <div class="controls" id="personControls">
+      <div class="section">
+        <div class="section-title">
+          <span>บันทึกและฐานข้อมูล (ร่าง/เสร็จสิ้น)</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="duplicateBatch()">ทำสำเนา</button>
+            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="newBatch()">+ แผ่นใหม่</button>
+          </div>
+        </div>
+
+        <div class="summary-bar" id="batchSummaryBar"></div>
+
+        <div class="form-group">
+          <label>ชื่อชุดงาน / ล็อตบัตร</label>
+          <input type="text" id="inpBatchName" placeholder="เช่น ผู้รับเหมา ธ.ค. 2569 (ร่าง)" />
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:12px; font-weight:600; color:#334155;">สถานะงานปัจจุบัน</span>
+          <span class="badge badge-draft" id="currentStatusBadge" style="font-size:11.5px; padding:3px 10px;">กำลังสร้าง (ฉบับร่าง)</span>
+        </div>
+        <div class="quick-actions" style="margin-bottom:6px;">
+          <button class="btn btn-primary" onclick="saveBatch('draft')">บันทึกฉบับร่าง</button>
+          <button class="btn btn-success" onclick="saveBatch('completed')">บันทึกเสร็จสิ้น</button>
+        </div>
+        <div class="quick-actions">
+          <button class="btn" onclick="exportJson()">ส่งออก JSON</button>
+          <label class="file-label" style="margin:0;">
+            นำเข้า JSON
+            <input type="file" accept=".json" onchange="importJson(event)" />
+          </label>
+        </div>
+
+        <div class="search-row">
+          <input type="text" id="inpSearchDb" placeholder="ค้นหาชื่อชุด, ผู้ถือบัตร, สังกัด, เลขที่, โซน..." oninput="scheduleSearchDb()" onkeydown="if(event.key==='Enter') refreshBatchList()" />
+          <select id="selFilterStatus" onchange="refreshBatchList()">
+            <option value="all">ทั้งหมด</option>
+            <option value="draft">ร่าง</option>
+            <option value="completed">เสร็จสิ้น</option>
+          </select>
+          <button class="btn" style="padding:6px 8px; font-size:11.5px;" onclick="resetSearchDb()">ล้าง</button>
+        </div>
+
+        <div class="status-msg" id="dbStatus"></div>
+        <div class="db-list" id="dbList"></div>
+      </div>
+
+      <button class="btn btn-danger-outline" style="width:100%;" onclick="clearAll()">ล้างข้อมูลบัตรทั้งหมด (คงลายเซ็นถาวร)</button>
+
+      <div class="section">
+        <div class="section-title">
+          <span>ลายเซ็นผู้ออกบัตร (ถาวร / สลับเซ็นมือได้)</span>
+          <span class="sync-pill sync-local" id="signerSyncBadge">ในเครื่อง</span>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkShowSig" checked onchange="toggleShowSignature(this.checked)" />
+          <span>แสดงลายเซ็นอิเล็กทรอนิกส์ (ติ๊กออกหากต้องการเซ็นมือ)</span>
+        </label>
+
+        <div class="form-group">
+          <label>ตำแหน่งผู้ออกบัตร (ใช้กับทุกใบ)</label>
+          <input type="text" id="inpSigner" oninput="updateGlobalSigner(this.value)" />
+        </div>
+        <div class="file-row">
+          <label class="file-label">
+            อัปโหลด/เปลี่ยนลายเซ็น
+            <input type="file" accept="image/*" onchange="uploadGlobalSignature(event)" />
+          </label>
+          <button class="btn" onclick="clearGlobalSignature()" style="font-size:12px; color:#dc2626;">ลบลายเซ็น</button>
+        </div>
+        <div class="sig-preview-box" id="sigPreviewBox">
+          <span style="font-size:11px; color:#64748b;">ยังไม่มีรูปภาพลายเซ็น (แนะนำพื้นหลังใส PNG)</span>
+        </div>
+        <div class="form-group" style="margin-top:8px; margin-bottom:4px;">
+          <label style="display:flex; justify-content:space-between;">
+            <span>ขนาดความสูงลายเซ็น / ช่องว่างเซ็นมือ</span>
+            <span id="signerHeightVal">5.5 mm</span>
+          </label>
+          <input type="range" id="rngSignerHeight" min="3" max="11" step="0.5" value="5.5" oninput="updateSignerHeight(this.value)" style="width:100%;" />
+        </div>
+        <div class="quick-actions" style="margin-top:6px;">
+          <button class="btn" style="font-size:11.5px;" onclick="exportSignatureJson()">สำรองไฟล์ลายเซ็น</button>
+          <label class="file-label" style="margin:0; font-size:11.5px;">
+            นำเข้าไฟล์ลายเซ็น
+            <input type="file" accept=".json" onchange="importSignatureJson(event)" />
+          </label>
+        </div>
+        <div class="status-msg" id="signerStatus" style="margin-top:4px;"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>ตั้งค่าการพิมพ์หน้า - หลัง</span></div>
+        <div class="form-group" style="margin-bottom:6px;">
+          <label>เลือกหน้าที่ต้องการพิมพ์</label>
+          <select id="selPrintMode" onchange="updatePrintMode(this.value)">
+            <option value="both">พิมพ์ทั้งหน้าแรก + หน้าหลัง (2 หน้า A4)</option>
+            <option value="front">พิมพ์เฉพาะหน้าแรก (1 หน้า A4)</option>
+            <option value="back">พิมพ์เฉพาะหน้าหลัง (1 หน้า A4)</option>
+          </select>
+        </div>
+        <label class="checkbox-row" style="margin-bottom:0;">
+          <input type="checkbox" id="chkMirrorBack" checked onchange="toggleMirrorBack(this.checked)" />
+          <span>กลับด้านซ้าย-ขวาหน้าหลังอัตโนมัติ (สำหรับพิมพ์ 2 หน้าพลิกด้านยาว)</span>
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span>เลือกบัตรที่ต้องการแก้ไข (บล็อก 1-9)</span>
+          <span id="selectedBadge" style="color:#1d4ed8;">ใบที่ 1</span>
+        </div>
+        <div class="slot-grid" id="slotGrid"></div>
+        <div class="quick-actions-3">
+          <button class="btn btn-primary" onclick="toggleSlotActive(true)">+ เปิดใช้</button>
+          <button class="btn" onclick="copyFromPreviousCard()">คัดลอกใบก่อน</button>
+          <button class="btn" onclick="toggleSlotActive(false)">ปล่อยว่าง</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>ข้อมูลผู้ถือบัตร (<span id="formCardNum">ใบที่ 1</span>)</span></div>
+        <div class="form-group" style="padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid #e2e8f0;">
+          <label>สีพื้นหลังบัตร</label>
+          <div class="quick-actions" style="margin-bottom:6px;">
+            <button type="button" class="theme-btn" id="btnThemeYellow" onclick="setCardBg('yellow')"><span class="swatch" style="background:#f8eb3a;"></span> สีเหลือง</button>
+            <button type="button" class="theme-btn" id="btnThemeBlue" onclick="setCardBg('blue')"><span class="swatch" style="background:#1e40af;"></span> สีน้ำเงิน</button>
+          </div>
+          <button class="btn" style="width:100%; font-size:12px;" onclick="applyBgToAll()">ใช้สีพื้นหลังนี้กับทุกใบ</button>
+        </div>
+        <div class="form-group"><label>ชื่อ - นามสกุล (Name)</label><input type="text" id="inpName" oninput="updateField('name', this.value)" /></div>
+        <div class="form-group"><label>สังกัด (Department)</label><input type="text" id="inpDept" oninput="updateField('dept', this.value)" /></div>
+        <div class="form-group"><label>ตำแหน่ง (Position)</label><input type="text" id="inpPos" oninput="updateField('pos', this.value)" /></div>
+        <div class="row-2">
+          <div class="form-group"><label style="color:#dc2626;">หมดอายุ (Expire Date)</label><input type="text" id="inpExpire" oninput="updateField('expire', this.value)" /></div>
+          <div class="form-group"><label>เลขที่ (Card No.)</label><input type="text" id="inpNo" oninput="updateField('cardNo', this.value)" /></div>
+        </div>
+        <div class="form-group" style="margin-top:8px; padding-top:8px; border-top:1px solid #e2e8f0;">
+          <div class="section-title" style="margin-bottom:6px;"><span>วันที่หน้าหลังบัตร (กรอกได้เฉพาะวันที่)</span></div>
+          <div class="row-2">
+            <div class="form-group"><label>วันที่ออกบัตร (หลัง)</label><input type="text" id="inpIssueDate" oninput="updateField('issueDate', this.value)" /></div>
+            <div class="form-group"><label>วันที่หมดอายุ (หลัง)</label><input type="text" id="inpBackExpire" oninput="updateField('backExpire', this.value)" /></div>
+          </div>
+          <button class="btn" style="width:100%; font-size:11.5px;" onclick="applyIssueDateToAll()">ใช้วันที่ออกบัตรนี้กับทุกใบ</button>
+        </div>
+        <div class="form-group" style="margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+          <div class="section-title" style="margin-bottom:6px;">
+            <span style="color:#dc2626;">กรอบตัวเลขสีแดง (เพิ่ม/ลดได้)</span>
+            <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
+              <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" id="btnZoneRed" onclick="setZoneColor('red')">กรอบแดง</button>
+              <button type="button" class="btn" style="padding:3px 7px; font-size:11px;" id="btnZoneBlue" onclick="setZoneColor('blue')">กรอบฟ้า</button>
+              <button class="btn btn-danger-outline" style="padding:3px 8px; font-size:11px;" onclick="removeZone()">- ลดช่อง</button>
+              <button class="btn" style="background:#dc2626; color:#fff; border-color:#dc2626; padding:3px 8px; font-size:11px;" onclick="addZone()">+ เพิ่มช่อง</button>
+            </div>
+          </div>
+          <div class="zones-list" id="zonesEditor"></div>
+          <button class="btn btn-danger-outline" style="width:100%; font-size:12px;" onclick="applyZonesToAll()">ใช้รูปแบบกรอบสีแดงนี้กับทุกใบ</button>
+        </div>
+        <div class="form-group" style="margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+          <label>รูปถ่ายผู้ถือบัตร</label>
+          <div class="file-row">
+            <label class="file-label">เลือกไฟล์รูปถ่าย<input type="file" accept="image/*" onchange="uploadCardImage(event, 'photo')" /></label>
+            <button class="btn" onclick="clearCardImage('photo')" style="font-size:12px; color:#dc2626;">ลบรูป</button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
+          <label>QR-Code</label>
+          <div class="file-row">
+  <a
+    href="https://docs.google.com/spreadsheets/d/1etscskFwULJJjW8SGUZBs8aCKwWE-Eju-FWshDafmSM/edit?gid=133177595#gid=133177595"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="file-label"
+    style="text-decoration:none; color:inherit;"
+  >เปิด Google ชีต QR</a>
+  <button class="btn btn-outline" onclick="clearQr()">ล้าง QR</button>
+</div>
+
+          <div class="qr-gen-row">
+            <input type="text" id="inpQrText" placeholder="พิมพ์ข้อความหรือ URL เพื่อสร้าง QR..." />
+            <button class="btn btn-primary" onclick="generateQR()">สร้าง QR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- โหมดบัตรรถ -->
+    <div class="controls hidden" id="vehicleControls">
+      <div class="section">
+        <div class="section-title">
+          <span>บันทึกและฐานข้อมูล (ร่าง/เสร็จสิ้น)</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="duplicateVehBatch()">ทำสำเนา</button>
+            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="newVehBatch()">+ แผ่นใหม่</button>
+          </div>
+        </div>
+
+        <div class="summary-bar" id="vehSummaryBar"></div>
+
+        <div class="form-group">
+          <label>ชื่อชุดงาน / ล็อตบัตรรถ</label>
+          <input type="text" id="inpVehBatchName" placeholder="เช่น ชุดบัตรรถ ธ.ค. 2569 (เสร็จสิ้น)" />
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:12px; font-weight:600; color:#334155;">สถานะงานปัจจุบัน</span>
+          <span class="badge badge-draft" id="vehStatusBadge" style="font-size:11.5px; padding:3px 10px;">กำลังสร้าง (ฉบับร่าง)</span>
+        </div>
+        <div class="quick-actions" style="margin-bottom:6px;">
+          <button class="btn btn-primary" onclick="saveVehBatch('draft')">บันทึกฉบับร่าง</button>
+          <button class="btn btn-success" onclick="saveVehBatch('completed')">บันทึกเสร็จสิ้น</button>
+        </div>
+        <div class="quick-actions">
+          <button class="btn" onclick="exportVehJson()">ส่งออก JSON</button>
+          <label class="file-label" style="margin:0;">
+            นำเข้า JSON
+            <input type="file" accept=".json" onchange="importVehJson(event)" />
+          </label>
+        </div>
+
+        <div class="search-row">
+          <input type="text" id="inpVehSearch" placeholder="ค้นหาชื่อชุด, ทะเบียน, สังกัด, โซน..." oninput="scheduleVehSearch()" onkeydown="if(event.key==='Enter') renderVehList()" />
+          <select id="selVehFilter" onchange="renderVehList()">
+            <option value="all">ทั้งหมด</option>
+            <option value="draft">ร่าง</option>
+            <option value="completed">เสร็จสิ้น</option>
+          </select>
+          <button class="btn" style="padding:6px 8px; font-size:11.5px;" onclick="resetVehSearch()">ล้าง</button>
+        </div>
+
+        <div class="status-msg" id="vehStatus"></div>
+        <div class="db-list" id="vehDbList"></div>
+      </div>
+
+      <button class="btn btn-danger-outline" style="width:100%;" onclick="clearVehAll()">ล้างข้อมูลบัตรทั้งหมด (คงลายเซ็นถาวร)</button>
+
+      <div class="section">
+        <div class="section-title">
+          <span>ลายเซ็นผู้ออกบัตร (ถาวร / สลับเซ็นมือได้)</span>
+          <span class="sync-pill sync-local" id="vehSignerSyncBadge">ในเครื่อง</span>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkVehShowSig" checked onchange="toggleVehShowSignature(this.checked)" />
+          <span>แสดงลายเซ็นอิเล็กทรอนิกส์ (ติ๊กออกหากต้องการเซ็นมือ)</span>
+        </label>
+
+        <div class="form-group">
+          <label>ตำแหน่งผู้ออกบัตร (ใช้กับทุกใบ)</label>
+          <input type="text" id="inpVehGlobalSigner" oninput="updateVehGlobalSigner(this.value)" />
+        </div>
+        <div class="file-row">
+          <label class="file-label">
+            อัปโหลด/เปลี่ยนลายเซ็น
+            <input type="file" accept="image/*" onchange="uploadGlobalSignature(event)" />
+          </label>
+          <button class="btn" onclick="clearGlobalSignature()" style="font-size:12px; color:#dc2626;">ลบลายเซ็น</button>
+        </div>
+        <div class="sig-preview-box" id="vehSigPreviewBox">
+          <span style="font-size:11px; color:#64748b;">ยังไม่มีรูปภาพลายเซ็น (แนะนำพื้นหลังใส PNG)</span>
+        </div>
+        <div class="form-group" style="margin-top:8px; margin-bottom:4px;">
+          <label style="display:flex; justify-content:space-between;">
+            <span>ขนาดความสูงลายเซ็น / ช่องว่างเซ็นมือ</span>
+            <span id="vehSignerHeightVal">11 mm</span>
+          </label>
+          <input type="range" id="rngVehSignerHeight" min="3" max="20" step="0.5" value="11" oninput="updateVehSignerHeight(this.value)" style="width:100%;" />
+        </div>
+        <div class="quick-actions" style="margin-top:6px;">
+          <button class="btn" style="font-size:11.5px;" onclick="exportSignatureJson()">สำรองไฟล์ลายเซ็น</button>
+          <label class="file-label" style="margin:0; font-size:11.5px;">
+            นำเข้าไฟล์ลายเซ็น
+            <input type="file" accept=".json" onchange="importSignatureJson(event)" />
+          </label>
+        </div>
+        <div class="status-msg" id="vehSignerStatus" style="margin-top:4px;"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>เลือกบัตรรถ (บล็อก 1-2)</span><span id="vehSlotBadge" style="color:#1d4ed8;">บล็อกที่ 1</span></div>
+        <div class="slot-grid-2">
+          <button type="button" class="slot-btn selected" id="btnVehSlot0" onclick="selectVehSlot(0)">1 (ซ้าย)</button>
+          <button type="button" class="slot-btn" id="btnVehSlot1" onclick="selectVehSlot(1)">2 (ขวา)</button>
+        </div>
+        <div class="quick-actions-3">
+          <button type="button" class="btn btn-primary" onclick="toggleVehActive(true)">+ เปิดใช้</button>
+          <button type="button" class="btn" onclick="copyVehFromOther()">คัดลอกอีกฝั่ง</button>
+          <button type="button" class="btn" onclick="toggleVehActive(false)">ปล่อยว่าง</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>ตั้งค่าการพิมพ์หน้า - หลัง</span></div>
+        <div class="form-group" style="margin-bottom:6px;">
+          <select id="selVehPrintMode" onchange="updateVehPrintMode(this.value)">
+            <option value="both">พิมพ์หน้า + หลัง (2 แผ่น A4 แนวนอน)</option>
+            <option value="front">พิมพ์เฉพาะด้านหน้า</option>
+            <option value="back">พิมพ์เฉพาะด้านหลัง</option>
+          </select>
+        </div>
+        <label class="checkbox-row" style="margin-bottom:0;">
+          <input type="checkbox" id="chkVehSwapBack" checked onchange="toggleVehSwapBack(this.checked)" />
+          <span>สลับซ้าย-ขวาหน้าหลังอัตโนมัติ (พิมพ์ 2 หน้า)</span>
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span>ข้อมูลบัตรรถ (<span id="vehFormNum">บล็อกที่ 1</span>)</span></div>
+
+        <div class="form-group" style="padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid #e2e8f0;">
+          <label>สีพื้นหลังบัตรรถ (ไม่มี QR-Code)</label>
+          <div class="quick-actions-3" style="margin-bottom:6px;">
+            <button type="button" class="theme-btn" id="vWhite" onclick="setVehBg('white')"><span class="swatch" style="background:#ffffff;"></span> ขาว</button>
+            <button type="button" class="theme-btn" id="vYellow" onclick="setVehBg('yellow')"><span class="swatch" style="background:#f8eb3a;"></span> เหลือง</button>
+            <button type="button" class="theme-btn" id="vBlue" onclick="setVehBg('blue')"><span class="swatch" style="background:#1e40af;"></span> น้ำเงิน</button>
+          </div>
+          <button type="button" class="btn" style="width:100%; font-size:12px;" onclick="applyVehBgToAll()">ใช้สีพื้นหลังนี้กับทั้ง 2 บล็อก</button>
+        </div>
+
+        <div class="form-group">
+          <label>ชนิดบัตร</label>
+          <select id="vKind" onchange="updateVehField('kind', this.value)">
+            <option value="ชนิดถาวร">บัตรอนุญาตยานพาหนะ ชนิดถาวร</option>
+            <option value="ชนิดชั่วคราว">บัตรอนุญาตยานพาหนะ ชนิดชั่วคราว</option>
+          </select>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group"><label style="color:#dc2626;">หมดอายุ (ตัวใหญ่)</label><input type="text" id="vExpireBig" oninput="updateVehField('expireBig', this.value)" /></div>
+          <div class="form-group"><label>ทะเบียนควบคุมเลขที่</label><input type="text" id="vControlNo" oninput="updateVehField('controlNo', this.value)" /></div>
+        </div>
+
+        <div class="form-group"><label>ใช้กับยานพาหนะประเภท</label><input type="text" id="vVehicleType" oninput="updateVehField('vehicleType', this.value)" /></div>
+        <div class="form-group"><label>สังกัด</label><input type="text" id="vDept" oninput="updateVehField('dept', this.value)" /></div>
+
+        <div class="row-2">
+          <div class="form-group"><label>วันที่ออกบัตร</label><input type="text" id="vIssueDate" oninput="updateVehField('issueDate', this.value)" /></div>
+          <div class="form-group"><label>วันที่หมดอายุ</label><input type="text" id="vExpireDate" oninput="updateVehField('expireDate', this.value)" /></div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group"><label>ทะเบียนรถ / รหัสกล่องขวา</label><input type="text" id="vPlateMain" oninput="updateVehField('plateMain', this.value)" /></div>
+          <div class="form-group"><label>จังหวัด (บรรทัด 2)</label><input type="text" id="vPlateSub" oninput="updateVehField('plateSub', this.value)" /></div>
+        </div>
+
+        <div class="form-group">
+          <div class="section-title" style="margin-bottom:4px;">
+            <span>กล่องโซน (เพิ่ม/ลดได้)</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn" style="padding:2px 7px; font-size:11px;" onclick="removeVehZone()">- ลด</button>
+              <button type="button" class="btn btn-primary" style="padding:2px 7px; font-size:11px;" onclick="addVehZone()">+ เพิ่ม</button>
+            </div>
+          </div>
+          <div class="veh-zones-row" id="vehZonesEditor"></div>
+        </div>
+              
+       
+      </div>
+    </div>
+  </aside>
+
+  <main class="preview-area">
+    <div id="personPreviewWrap">
+      <div class="page-label" id="lblFrontPage">หน้าที่ 1 : ด้านหน้าบัตร (Front)</div>
+      <div class="a4-page" id="a4Page"></div>
+      <div class="page-label" id="lblBackPage" style="margin-top:28px;">หน้าที่ 2 : ด้านหลังบัตร (Back — กรอกเฉพาะวันที่)</div>
+      <div class="a4-page" id="a4PageBack"></div>
+    </div>
+
+    <div id="vehiclePreviewWrap" class="hidden">
+      <div class="page-label" id="lblVehFront">หน้าที่ 1 : ด้านหน้าบัตรรถ (A4 แนวนอน : 2 บล็อก)</div>
+      <div class="a4-landscape-2" id="vehFrontPage"></div>
+      <div class="page-label" id="lblVehBack" style="margin-top:28px;">หน้าที่ 2 : ด้านหลังบัตรรถ (A4 แนวนอน : 2 บล็อก)</div>
+      <div class="a4-landscape-2" id="vehBackPage"></div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const SUPABASE_BATCHES_TABLE = 'access_pass_batches';
+    const SUPABASE_SETTINGS_TABLE = 'signer_settings';
+    const SUPABASE_SETTINGS_ID = 'default';
+    const LOGO_URL = 'https://drive.google.com/thumbnail?id=1izE9HVXVolQXZwdSNz7O3l_IvXUzp9DP&sz=w500';
+
+    const LOCAL_AUTOSAVE_KEY = 'nan_pass_autosave_v1';
+    const LOCAL_DB_KEY = 'nan_pass_batches_v1';
+    const LOCAL_SIGNER_KEY = 'nan_pass_global_signer_v1';
+    const VEH2_AUTO_KEY = 'nan_vehicle2_autosave_v1';
+    const VEH2_DB_KEY = 'nan_vehicle2_batches_v1';
+
+    let currentMode = 'person';
+    let currentBatchId = null, currentBatchStatus = 'draft';
+    let globalSigner = 'ผู้อำนวยการท่าอากาศยานน่านนคร', globalSignerSig = '', globalSignerHeight = 11, showGlobalSignerSig = true;
+    let selectedIndex = 0, printMode = 'both', mirrorBack = true;
+    let signerSaveTimer = null, searchTimer = null, vehSearchTimer = null;
+
+    function createEmptyCard(active = false) {
+  return { active, bgColor: 'yellow', zoneColor: 'red', name: '', dept: '', pos: '', expire: '', cardNo: '', issueDate: '', backExpire: '', zones: ['0'], photo: '', qr: '', qrText: '' };
+}
+
+    let cards = Array.from({ length: 9 }, (_, i) => createEmptyCard(i === 0));
+
+    function createVehCard(active = true, defaults = {}) {
+      return {
+        active, bgColor: 'white', kind: 'ชนิดถาวร', expireBig: '', controlNo: '', vehicleType: '',
+        dept: '', issueDate: '', expireDate: '', plateMain: '', plateSub: '', zones: ['3'],
+        signer: '', signature: '', backIssue: '', backExpire: '',
+        ...defaults
+      };
+    }
+
+    let vehSelected = 0, vehBatchId = null, vehBatchStatus = 'draft', vehPrintMode = 'both', vehSwapBack = true;
+    let vehCards = [
+      createVehCard(true, {
+        kind: 'ชนิดชั่วคราว', expireBig: '10 มิ.ย. 2569', controlNo: '12/2569',
+        vehicleType: 'รถยนต์นั่งส่วนบุคคลเกิน 7 คน', dept: 'กรมแผนที่ทหาร',
+        issueDate: '29 พ.ค. 2569', expireDate: '10 มิ.ย. 2569', plateMain: 'อห 9121', plateSub: 'กทม.',
+        zones: ['3', '5'], signer: 'รักษาราชการแทนผู้อำนวยการท่าอากาศยานน่านนคร',
+        backIssue: '29 ต.ค. 2568', backExpire: '28 ต.ค. 2569'
+      }),
+      createVehCard(true, {
+        kind: 'ชนิดถาวร', expireBig: '31 มี.ค.66', controlNo: '34/2565',
+        vehicleType: 'รถลำเลียงกระเป๋าแบบไม่มีหลังคา', dept: 'บริษัท ไทย ไลอ้อน เมนทารี จำกัด',
+        issueDate: '29 เม.ย. 2565', expireDate: '31 มี.ค. 2566', plateMain: 'NNT-BGC-01', plateSub: '',
+        zones: ['3'], signer: 'ผู้อำนวยการท่าอากาศยานน่านนคร',
+        backIssue: '28 ก.พ. 2569', backExpire: '27 ก.พ. 2570'
+      })
+    ];
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isVeh = mode === 'vehicle';
+      document.getElementById('btnModePerson').classList.toggle('active', !isVeh);
+      document.getElementById('btnModeVehicle').classList.toggle('active', isVeh);
+      document.getElementById('personControls').classList.toggle('hidden', isVeh);
+      document.getElementById('personPreviewWrap').classList.toggle('hidden', isVeh);
+      document.getElementById('vehicleControls').classList.toggle('hidden', !isVeh);
+      document.getElementById('vehiclePreviewWrap').classList.toggle('hidden', !isVeh);
+      document.body.classList.toggle('print-landscape', isVeh);
+      document.getElementById('headerTitle').textContent = isVeh ? 'ออกแบบบัตรอนุญาตสำหรับยานพาหนะ' : 'ออกแบบบัตรอนุญาตสำหรับบุคคล';
+      document.getElementById('headerSub').textContent = isVeh ? 'ท่าอากาศยานน่านนคร (A4 แนวนอน : 2 บล็อก)' : 'ท่าอากาศยานน่านนคร (A4 : 9 บล็อก)';
+      if (isVeh) { renderVeh(); renderVehList(); } else { renderAll(); }
+    }
+
+    function hasSupabase() { return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY); }
+    function setStatus(msg) { document.getElementById('dbStatus').textContent = msg; }
+    function setSignerStatus(msg) {
+      const el1 = document.getElementById('signerStatus');
+      const el2 = document.getElementById('vehSignerStatus');
+      if (el1) el1.textContent = msg;
+      if (el2) el2.textContent = msg;
+    }
+    function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function escapeAttr(s) { return escapeHtml(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+    function updateSignerSyncBadge() {
+      const txt = hasSupabase() ? 'Supabase Cloud' : 'ในเครื่อง';
+      const cls = 'sync-pill ' + (hasSupabase() ? 'sync-cloud' : 'sync-local');
+      ['signerSyncBadge', 'vehSignerSyncBadge'].forEach((id) => {
+        const badge = document.getElementById(id);
+        if (badge) { badge.textContent = txt; badge.className = cls; }
+      });
+    }
+
+    function buildSearchSummary(cardsList) {
+      if (!Array.isArray(cardsList)) return '';
+      const parts = [];
+      cardsList.forEach((c, i) => {
+        if (!c || !c.active) return;
+        const z = Array.isArray(c.zones) ? c.zones.join(',') : '';
+        const text = [c.name, c.dept, c.pos, c.cardNo, c.expire, z].filter(Boolean).join(' ');
+        if (text) parts.push(`#${i + 1}:${text}`);
+      });
+      return parts.join(' | ');
+    }
+
+    function savePersistentSignerLocal() {
+      try { localStorage.setItem(LOCAL_SIGNER_KEY, JSON.stringify({ signer: globalSigner, signature: globalSignerSig, height: globalSignerHeight, showSig: showGlobalSignerSig, updated_at: new Date().toISOString() })); } catch {}
+    }
+    function loadPersistentSignerLocal() {
+      try {
+        const d = JSON.parse(localStorage.getItem(LOCAL_SIGNER_KEY) || 'null');
+        if (!d) return;
+        if (typeof d.signer === 'string' && d.signer.trim()) globalSigner = d.signer;
+        if (typeof d.signature === 'string') globalSignerSig = d.signature;
+        if (typeof d.height === 'number' && d.height >= 3 && d.height <= 20) globalSignerHeight = d.height;
+        if (typeof d.showSig === 'boolean') showGlobalSignerSig = d.showSig;
+      } catch {}
+    }
+    async function savePersistentSignerToSupabase() {
+      if (!hasSupabase()) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ id: SUPABASE_SETTINGS_ID, signer_title: globalSigner, signature_data: globalSignerSig, signer_height: globalSignerHeight, show_signature: showGlobalSignerSig, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSignerStatus('ซิงก์ลายเซ็นขึ้น Supabase แล้ว');
+      } catch (err) { setSignerStatus(`ซิงก์ Supabase ไม่สำเร็จ (${err.message})`); }
+    }
+    function scheduleSignerSupabaseSync() { if (!hasSupabase()) return; clearTimeout(signerSaveTimer); signerSaveTimer = setTimeout(() => savePersistentSignerToSupabase(), 600); }
+    async function loadPersistentSignerFromSupabase() {
+      if (!hasSupabase()) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}?id=eq.${encodeURIComponent(SUPABASE_SETTINGS_ID)}&select=*`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!res.ok) return;
+        const rows = await res.json(); const row = rows[0]; if (!row) return;
+        if (typeof row.signer_title === 'string' && row.signer_title.trim()) globalSigner = row.signer_title;
+        if (typeof row.signature_data === 'string') globalSignerSig = row.signature_data;
+        if (typeof row.signer_height === 'number') globalSignerHeight = row.signer_height;
+        if (typeof row.show_signature === 'boolean') showGlobalSignerSig = row.show_signature;
+        savePersistentSignerLocal(); renderSignerPanel(); renderA4(); renderVeh();
+      } catch {}
+    }
+    function savePersistentSigner() { savePersistentSignerLocal(); scheduleSignerSupabaseSync(); }
+
+    function autoSaveLocal() {
+      try { localStorage.setItem(LOCAL_AUTOSAVE_KEY, JSON.stringify({ id: currentBatchId, batch_name: document.getElementById('inpBatchName').value, status: currentBatchStatus, globalSigner, cards })); } catch {}
+    }
+    function loadAutosaveLocal() {
+      try {
+        const d = JSON.parse(localStorage.getItem(LOCAL_AUTOSAVE_KEY) || 'null');
+        if (Array.isArray(d?.cards) && d.cards.length === 9) {
+          currentBatchId = d.id || null; globalSigner = d.globalSigner || globalSigner;
+          cards = d.cards.map((c) => ({ bgColor: 'yellow', ...c }));
+          document.getElementById('inpBatchName').value = d.batch_name || '';
+          currentBatchStatus = d.status || 'draft';
+        }
+      } catch {}
+    }
+    function getLocalBatches() { try { return JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || '[]'); } catch { return []; } }
+    function saveLocalBatches(list) { try { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(list)); } catch {} }
+    function matchesSearch(record, query, statusFilter) {
+      if (statusFilter && statusFilter !== 'all' && record.status !== statusFilter) return false;
+      const q = String(query || '').trim().toLowerCase(); if (!q) return true;
+      const summary = record.search_summary || buildSearchSummary(record.cards_json);
+      return `${record.batch_name || ''} ${record.status || ''} ${summary}`.toLowerCase().includes(q);
+    }
+    function scheduleSearchDb() { clearTimeout(searchTimer); searchTimer = setTimeout(() => refreshBatchList(), 250); }
+    function resetSearchDb() { document.getElementById('inpSearchDb').value = ''; document.getElementById('selFilterStatus').value = 'all'; refreshBatchList(); }
+
+    async function saveBatch(forceStatus) {
+      const nameInput = document.getElementById('inpBatchName');
+      const status = forceStatus || currentBatchStatus || 'draft';
+      currentBatchStatus = status; updateCurrentStatusBadge();
+      const batchName = nameInput.value.trim() || `ชุดบัตร ${new Date().toLocaleString('th-TH')}`;
+      nameInput.value = batchName;
+      const payload = { batch_name: batchName, status, global_signer: globalSigner, global_signer_sig: globalSignerSig, global_signer_height: globalSignerHeight, show_signer_sig: showGlobalSignerSig, search_summary: buildSearchSummary(cards), cards_json: cards, updated_at: new Date().toISOString() };
+      if (hasSupabase()) {
+        try {
+          const url = currentBatchId ? `${SUPABASE_URL}/rest/v1/${SUPABASE_BATCHES_TABLE}?id=eq.${encodeURIComponent(currentBatchId)}` : `${SUPABASE_URL}/rest/v1/${SUPABASE_BATCHES_TABLE}`;
+          const res = await fetch(url, { method: currentBatchId ? 'PATCH' : 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(payload) });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rows = await res.json(); if (rows[0]?.id) currentBatchId = rows[0].id;
+          autoSaveLocal(); savePersistentSignerLocal(); setStatus('บันทึกไปยัง Supabase แล้ว'); await refreshBatchList(); return;
+        } catch {}
+      }
+      const list = getLocalBatches(); const id = currentBatchId || `local_${Date.now()}`; currentBatchId = id;
+      const record = { id, ...payload }; const idx = list.findIndex((x) => x.id === id);
+      if (idx >= 0) list[idx] = record; else list.unshift(record);
+      saveLocalBatches(list); autoSaveLocal(); savePersistentSignerLocal(); setStatus('บันทึกในเครื่องแล้ว'); refreshBatchList();
+    }
+
+    async function duplicateBatch() {
+      const baseName = document.getElementById('inpBatchName').value.trim() || 'ชุดบัตร';
+      currentBatchId = null; currentBatchStatus = 'draft'; document.getElementById('inpBatchName').value = `${baseName} (สำเนา)`;
+      updateCurrentStatusBadge(); await saveBatch('draft');
+    }
+
+    async function refreshBatchList() {
+      const query = document.getElementById('inpSearchDb')?.value || '';
+      const statusFilter = document.getElementById('selFilterStatus')?.value || 'all';
+      const rows = getLocalBatches().filter((r) => matchesSearch(r, query, statusFilter));
+      const wrap = document.getElementById('dbList'); wrap.innerHTML = '';
+      if (!rows.length) { wrap.innerHTML = '<div style="font-size:12px; color:#64748b;">ไม่พบรายการ</div>'; return; }
+      rows.forEach((r) => {
+        const div = document.createElement('div'); div.className = 'db-item';
+        div.innerHTML = `<div style="min-width:0;"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.batch_name)}</div><span class="badge ${r.status === 'completed' ? 'badge-done' : 'badge-draft'}">${r.status === 'completed' ? 'เสร็จสิ้น' : 'ร่าง'}</span></div><div style="display:flex;gap:4px;"><button class="btn" style="padding:3px 7px;font-size:11px;" onclick="loadBatch('${r.id}')">เปิด</button><button class="btn btn-danger-outline" style="padding:3px 7px;font-size:11px;" onclick="deleteBatch('${r.id}')">ลบ</button></div>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    function loadBatch(id) {
+      const r = getLocalBatches().find((x) => x.id === id); if (!r) return;
+      currentBatchId = r.id; globalSigner = r.global_signer || globalSigner;
+      if (r.global_signer_sig) globalSignerSig = r.global_signer_sig;
+      if (typeof r.global_signer_height === 'number') globalSignerHeight = r.global_signer_height;
+      if (typeof r.show_signer_sig === 'boolean') showGlobalSignerSig = r.show_signer_sig;
+      cards = r.cards_json.map((c) => ({ bgColor: 'yellow', ...c }));
+      document.getElementById('inpBatchName').value = r.batch_name || ''; currentBatchStatus = r.status || 'draft';
+      selectedIndex = 0; autoSaveLocal(); savePersistentSignerLocal(); renderAll();
+    }
+    function deleteBatch(id) { saveLocalBatches(getLocalBatches().filter((x) => x.id !== id)); if (currentBatchId === id) currentBatchId = null; refreshBatchList(); }
+    function newBatch() { currentBatchId = null; cards = Array.from({ length: 9 }, (_, i) => createEmptyCard(i === 0)); selectedIndex = 0; document.getElementById('inpBatchName').value = ''; currentBatchStatus = 'draft'; autoSaveLocal(); renderAll(); }
+    function exportJson() {
+      const data = { batch_name: document.getElementById('inpBatchName').value || 'ชุดบัตร', status: currentBatchStatus, global_signer: globalSigner, global_signer_sig: globalSignerSig, global_signer_height: globalSignerHeight, show_signer_sig: showGlobalSignerSig, cards_json: cards };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `${data.batch_name.replace(/[^\wก-๙-]+/g, '_')}.json`; a.click();
+    }
+    function importJson(event) {
+      const file = event.target.files[0]; if (!file) return; const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.cards_json) && data.cards_json.length === 9) {
+            currentBatchId = null; cards = data.cards_json.map((c) => ({ bgColor: 'yellow', ...c }));
+            globalSigner = data.global_signer || globalSigner; if (data.global_signer_sig) globalSignerSig = data.global_signer_sig;
+            document.getElementById('inpBatchName').value = data.batch_name || ''; currentBatchStatus = data.status || 'draft';
+            autoSaveLocal(); savePersistentSigner(); renderAll();
+          }
+        } catch {}
+      };
+      reader.readAsText(file); event.target.value = '';
+    }
+
+    function toggleShowSignature(v) { showGlobalSignerSig = Boolean(v); savePersistentSigner(); renderSignerPanel(); renderA4(); renderVeh(); }
+    function toggleVehShowSignature(v) { toggleShowSignature(v); }
+    function uploadGlobalSignature(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { globalSignerSig = ev.target.result; showGlobalSignerSig = true; savePersistentSigner(); renderSignerPanel(); renderA4(); renderVeh(); }; r.readAsDataURL(f); e.target.value = ''; }
+    function clearGlobalSignature() { globalSignerSig = ''; savePersistentSigner(); renderSignerPanel(); renderA4(); renderVeh(); }
+    function updateSignerHeight(v) { const n = parseFloat(v); if (!Number.isNaN(n)) { globalSignerHeight = n; savePersistentSigner(); renderSignerPanel(); renderA4(); renderVeh(); } }
+    function updateVehSignerHeight(v) { updateSignerHeight(v); }
+    function exportSignatureJson() {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'nan_pass_signature_v2', signer: globalSigner, signature: globalSignerSig, height: globalSignerHeight, showSig: showGlobalSignerSig }, null, 2)], { type: 'application/json' })); a.download = 'signer_signature.json'; a.click();
+    }
+    function importSignatureJson(e) {
+      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = (ev) => { try { const d = JSON.parse(ev.target.result); if (typeof d.signer === 'string') globalSigner = d.signer; if (typeof d.signature === 'string') globalSignerSig = d.signature; if (typeof d.height === 'number') globalSignerHeight = d.height; if (typeof d.showSig === 'boolean') showGlobalSignerSig = d.showSig; savePersistentSigner(); renderSignerPanel(); renderA4(); renderVeh(); } catch {} };
+      r.readAsText(f); e.target.value = '';
+    }
+    function renderSignerPanel() {
+      const previewHtml = globalSignerSig
+        ? `<img src="${escapeAttr(globalSignerSig)}" style="height:${Math.min(38, globalSignerHeight * 3.5)}px; width:auto; max-width:100%; object-fit:contain; ${showGlobalSignerSig ? '' : 'opacity:0.3;filter:grayscale(1);'}" />`
+        : '<span style="font-size:11px;color:#64748b;">ยังไม่มีรูปภาพลายเซ็น (แนะนำพื้นหลังใส PNG)</span>';
+
+      // โหมดบัตรบุคคล
+      document.getElementById('chkShowSig').checked = showGlobalSignerSig;
+      document.getElementById('inpSigner').value = globalSigner;
+      document.getElementById('rngSignerHeight').value = Math.min(11, Math.max(3, globalSignerHeight));
+      document.getElementById('signerHeightVal').textContent = `${globalSignerHeight} mm`;
+      document.getElementById('sigPreviewBox').innerHTML = previewHtml;
+
+      // โหมดบัตรรถ
+      const vChk = document.getElementById('chkVehShowSig');
+      if (vChk) vChk.checked = showGlobalSignerSig;
+      const vInp = document.getElementById('inpVehGlobalSigner');
+      if (vInp) vInp.value = globalSigner;
+      const vRng = document.getElementById('rngVehSignerHeight');
+      if (vRng) vRng.value = Math.min(20, Math.max(3, globalSignerHeight));
+      const vVal = document.getElementById('vehSignerHeightVal');
+      if (vVal) vVal.textContent = `${globalSignerHeight} mm`;
+      const vBox = document.getElementById('vehSigPreviewBox');
+      if (vBox) vBox.innerHTML = previewHtml;
+    }
+    function renderSummaryBar() {
+      const bar = document.getElementById('batchSummaryBar'); if (!bar) return;
+      const activeCount = cards.filter((c) => c.active).length;
+      const yellowCount = cards.filter((c) => c.active && (c.bgColor || 'yellow') === 'yellow').length;
+      const blueCount = cards.filter((c) => c.active && c.bgColor === 'blue').length;
+      bar.innerHTML = `<span class="summary-chip">ใช้งาน ${activeCount}/9 ใบ</span><span class="summary-chip">เหลือง ${yellowCount}</span><span class="summary-chip">น้ำเงิน ${blueCount}</span>`;
+    }
+    function updateCurrentStatusBadge() {
+      const badge = document.getElementById('currentStatusBadge'); if (!badge) return;
+      const isDone = currentBatchStatus === 'completed';
+      badge.textContent = isDone ? 'สร้างเสร็จแล้ว (พร้อมพิมพ์)' : 'กำลังสร้าง (ฉบับร่าง)';
+      badge.className = 'badge ' + (isDone ? 'badge-done' : 'badge-draft');
+    }
+    function renderAll() { updateCurrentStatusBadge(); updateSignerSyncBadge(); renderSummaryBar(); renderSlotButtons(); renderSignerPanel(); renderForm(); renderA4(); }
+    function renderSlotButtons() {
+      const grid = document.getElementById('slotGrid'); grid.innerHTML = '';
+      cards.forEach((c, i) => { const b = document.createElement('button'); b.className = 'slot-btn' + (c.active ? ' active-data' : '') + (i === selectedIndex ? ' selected' : ''); b.textContent = i + 1; b.onclick = () => selectSlot(i); grid.appendChild(b); });
+      document.getElementById('selectedBadge').textContent = `ใบที่ ${selectedIndex + 1}`;
+      document.getElementById('formCardNum').textContent = `ใบที่ ${selectedIndex + 1}`;
+    }
+    function renderForm() {
+      const c = cards[selectedIndex];
+      document.getElementById('inpName').value = c.name; document.getElementById('inpDept').value = c.dept; document.getElementById('inpPos').value = c.pos;
+      document.getElementById('inpExpire').value = c.expire; document.getElementById('inpNo').value = c.cardNo;
+      document.getElementById('inpIssueDate').value = c.issueDate || ''; document.getElementById('inpBackExpire').value = c.backExpire || '';
+      document.getElementById('selPrintMode').value = printMode; document.getElementById('chkMirrorBack').checked = mirrorBack;
+      const bg = c.bgColor || 'yellow';
+      document.getElementById('btnThemeYellow').classList.toggle('active', bg === 'yellow'); document.getElementById('btnThemeBlue').classList.toggle('active', bg === 'blue');
+      const zColor = c.zoneColor || 'red';
+      document.getElementById('btnZoneRed').classList.toggle('active', zColor === 'red');
+      document.getElementById('btnZoneBlue').classList.toggle('active', zColor === 'blue');
+      document.getElementById('inpQrText').value = c.qrText || '';
+
+
+      const zWrap = document.getElementById('zonesEditor'); zWrap.innerHTML = '';
+      c.zones.forEach((z, zi) => {
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 2;
+        inp.className = 'zone-input ' + (zColor === 'blue' ? 'zone-blue' : 'zone-red');
+        inp.value = z;
+        inp.oninput = (e) => { cards[selectedIndex].zones[zi] = e.target.value; cards[selectedIndex].active = true; autoSaveLocal(); renderA4(); };
+        zWrap.appendChild(inp);
+      });
+    }
+    function renderA4() {
+      renderSummaryBar();
+      const page = document.getElementById('a4Page'); page.innerHTML = '';
+      const sigHtml = (globalSignerSig && showGlobalSignerSig) ? `<img src="${escapeAttr(globalSignerSig)}" class="signer-img" style="--signer-h:${Math.min(11, globalSignerHeight)}mm;" />` : `<div style="height:${Math.min(11, globalSignerHeight)}mm;"></div>`;
+      cards.forEach((c, i) => {
+        const slot = document.createElement('div'); slot.className = 'card-slot' + (i === selectedIndex ? ' selected-ring' : ''); slot.onclick = () => selectSlot(i);
+        if (!c.active) slot.innerHTML = `<div class="card-empty"><strong>บล็อกที่ ${i + 1}</strong><span>(ว่าง) คลิกเพื่อเพิ่มบัตร</span></div>`;
+        else {
+          const zClass = c.zoneColor === 'blue' ? 'zone-blue' : 'zone-red';
+          slot.innerHTML = `<div class="id-card ${c.bgColor === 'blue' ? 'theme-blue' : ''}"><div class="card-header"><img src="${escapeAttr(LOGO_URL)}" class="card-logo" onerror="this.style.visibility='hidden'" /><div><div class="card-title-th">ท่าอากาศยานน่านนคร</div><div class="card-title-en">NAN NAKHON AIRPORT</div></div></div><div class="card-top"><div class="photo-box ${c.photo ? '' : 'placeholder'}">${c.photo ? `<img src="${escapeAttr(c.photo)}" />` : 'รูปถ่าย'}</div>${c.zones.length > 0 ? `<div class="zone-column">${c.zones.map((z) => `<div class="zone-cell ${zClass}">${escapeHtml(z)}</div>`).join('')}</div>` : ''}</div><div class="card-bottom"><div class="info-table"><div class="info-row"><div class="info-label">ชื่อ<br/>(Name)</div><div class="info-val">${escapeHtml(c.name)}</div></div><div class="info-row"><div class="info-label">สังกัด<br/>(Department)</div><div class="info-val">${escapeHtml(c.dept)}</div></div><div class="info-row"><div class="info-label">ตำแหน่ง<br/>(Position)</div><div class="info-val">${escapeHtml(c.pos)}</div></div><div class="info-row"><div class="info-label">หมดอายุ<br/>(Expire Date)</div><div class="info-val expire">${escapeHtml(c.expire)}</div></div><div class="info-row"><div class="info-label">เลขที่<br/>(Card No.)</div><div class="info-val">${escapeHtml(c.cardNo)}</div></div></div><div class="right-bottom"><div class="qr-box ${c.qr ? '' : 'placeholder'}">${c.qr ? `<img src="${escapeAttr(c.qr)}" />` : 'QR'}</div></div></div><div class="signer-row"><div class="signer-block">${sigHtml}<div class="signer-text">${escapeHtml(globalSigner)}<br/>ผู้ออกบัตร</div></div></div></div>`;
+        }
+        page.appendChild(slot);
+      });
+      const back = document.getElementById('a4PageBack'); back.innerHTML = '';
+      const order = mirrorBack ? [2,1,0,5,4,3,8,7,6] : [0,1,2,3,4,5,6,7,8];
+      order.forEach((idx) => {
+        const c = cards[idx]; const slot = document.createElement('div'); slot.className = 'card-slot' + (idx === selectedIndex ? ' selected-ring' : ''); slot.onclick = () => selectSlot(idx);
+        if (!c.active) slot.innerHTML = `<div class="card-empty"><strong>หลังบล็อก ${idx + 1}</strong><span>(ว่าง)</span></div>`;
+        else slot.innerHTML = `<div class="id-card-back"><div><div class="back-dates"><div class="back-date-item"><span class="back-date-label">วันที่ออกบัตร</span><span class="back-date-val">${c.issueDate ? escapeHtml(c.issueDate) : '&nbsp;'}</span></div><div class="back-date-item"><span class="back-date-label">วันที่หมดอายุ</span><span class="back-date-val">${escapeHtml(c.backExpire || c.expire || '&nbsp;')}</span></div></div><div class="back-warning-title">คำเตือน</div><div class="back-rules"><div class="back-rule-item"><span class="back-rule-num">1.</span><span>ต้องติดบัตรบริเวณที่เห็นได้ชัดเจนตลอดเวลาขณะปฏิบัติหน้าที่ในท่าอากาศยานน่านนคร</span></div><div class="back-rule-item"><span class="back-rule-num">2.</span><span>ห้าม นำไปให้ผู้อื่นใช้</span></div><div class="back-rule-item"><span class="back-rule-num">3.</span><span>เมื่อสูญหายต้องแจ้งท่าอากาศยานน่านนครทันที</span></div><div class="back-rule-item"><span class="back-rule-num">4.</span><span>เมื่อสิ้นภารกิจต้องคืนบัตรให้แก่ท่าอากาศยานน่านนครทันที</span></div><div class="back-rule-item"><span class="back-rule-num">5.</span><span>กรณีต่ออายุบัตร ต้องคืนบัตรเก่าให้แก่ท่าอากาศยานน่านนครด้วย</span></div></div></div><div class="back-footer">โปรดช่วยกันรักษาความปลอดภัย</div></div>`;
+        back.appendChild(slot);
+      });
+      const frontPage = document.getElementById('a4Page'), lblFront = document.getElementById('lblFrontPage'), lblBack = document.getElementById('lblBackPage');
+      frontPage.classList.toggle('print-hide-page', printMode === 'back'); lblFront.classList.toggle('print-hide-page', printMode === 'back');
+      back.classList.toggle('print-hide-page', printMode === 'front'); lblBack.classList.toggle('print-hide-page', printMode === 'front');
+    }
+    function selectSlot(i) { selectedIndex = i; renderAll(); }
+    function toggleSlotActive(st) { cards[selectedIndex].active = st; autoSaveLocal(); renderAll(); }
+    function copyFromPreviousCard() { const p = selectedIndex > 0 ? selectedIndex - 1 : 8; cards[selectedIndex] = { ...JSON.parse(JSON.stringify(cards[p])), active: true, name: '', cardNo: '', photo: '', qr: '' }; autoSaveLocal(); renderAll(); }
+    function setCardBg(c) { cards[selectedIndex].bgColor = c; cards[selectedIndex].active = true; autoSaveLocal(); renderAll(); }
+
+    function setZoneColor(color) {
+      cards[selectedIndex].zoneColor = color === 'blue' ? 'blue' : 'red';
+      cards[selectedIndex].active = true;
+      autoSaveLocal();
+      renderForm();
+      renderA4();
+    }
+
+    function applyBgToAll() { const c = cards[selectedIndex].bgColor || 'yellow'; cards.forEach((x) => { if (x.active) x.bgColor = c; }); autoSaveLocal(); renderA4(); }
+    function updateField(k, v) { cards[selectedIndex][k] = v; cards[selectedIndex].active = true; autoSaveLocal(); renderSlotButtons(); renderSummaryBar(); renderA4(); }
+    function updateGlobalSigner(v) { globalSigner = v; savePersistentSigner(); autoSaveLocal(); renderSignerPanel(); renderA4(); renderVeh(); }
+    function updateVehGlobalSigner(v) { updateGlobalSigner(v); }
+    function updatePrintMode(m) { printMode = m; renderA4(); }
+    function toggleMirrorBack(c) { mirrorBack = Boolean(c); renderA4(); }
+    function applyIssueDateToAll() { const v = cards[selectedIndex].issueDate || ''; cards.forEach((x) => { if (x.active) x.issueDate = v; }); autoSaveLocal(); renderA4(); }
+    function addZone() { cards[selectedIndex].zones.push('0'); cards[selectedIndex].active = true; autoSaveLocal(); renderForm(); renderA4(); }
+    function removeZone() { if (cards[selectedIndex].zones.length > 0) { cards[selectedIndex].zones.pop(); autoSaveLocal(); renderForm(); renderA4(); } }
+    function applyZonesToAll() { const z = [...cards[selectedIndex].zones]; cards.forEach((x) => { if (x.active) x.zones = [...z]; }); autoSaveLocal(); renderA4(); }
+    function uploadCardImage(e, t) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const targetW = 310;
+          const targetH = 360;
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+
+          const imgRatio = img.width / img.height;
+          const targetRatio = targetW / targetH;
+          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+
+          if (imgRatio > targetRatio) {
+            sw = img.height * targetRatio;
+            sx = (img.width - sw) / 2;
+          } else {
+            sh = img.width / targetRatio;
+            sy = (img.height - sh) * 0.2;
+          }
+
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          cards[selectedIndex][t] = canvas.toDataURL('image/jpeg', 0.9);
+          cards[selectedIndex].active = true;
+          autoSaveLocal();
+          renderAll();
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+      e.target.value = '';
+    }
+
+        function clearCardImage(t) { cards[selectedIndex][t] = ''; autoSaveLocal(); renderA4(); }
+    function generateQR() {
+      const txt = document.getElementById('inpQrText').value.trim();
+      if (!txt) return;
+      cards[selectedIndex].qrText = txt;
+      cards[selectedIndex].qr = 'https://quickchart.io/qr?text=' + encodeURIComponent(txt) + '&margin=0&size=220';
+      cards[selectedIndex].active = true;
+      autoSaveLocal();
+      renderA4();
+    }
+    function clearQr() {
+      cards[selectedIndex].qr = '';
+      cards[selectedIndex].qrText = '';
+      const el = document.getElementById('inpQrText');
+      if (el) el.value = '';
+      autoSaveLocal();
+      renderA4();
+    }
+    function clearAll() { currentBatchId = null; cards = Array.from({ length: 9 }, () => createEmptyCard(false)); selectedIndex = 0; autoSaveLocal(); renderAll(); }
+
+
+    // --- บัตรรถ (2 บล็อก/หน้า + ระบบบันทึก/ฐานข้อมูล + ลายเซ็นถาวร) ---
+    function clearVehAll() {
+      vehBatchId = null;
+      vehBatchStatus = 'draft';
+      vehCards = [createVehCard(false), createVehCard(false)];
+      vehSelected = 0;
+      document.getElementById('inpVehBatchName').value = '';
+      updateVehStatusBadge();
+      saveVehAuto();
+      document.getElementById('vehStatus').textContent = 'ล้างข้อมูลบัตรรถทั้งหมดแล้ว (คงลายเซ็นถาวร)';
+      renderVeh();
+    }
+
+    function saveVehAuto() {
+      try {
+        localStorage.setItem(VEH2_AUTO_KEY, JSON.stringify({
+          id: vehBatchId,
+          name: document.getElementById('inpVehBatchName').value,
+          status: vehBatchStatus,
+          cards: vehCards
+        }));
+      } catch {}
+    }
+    function getVehBatches() { try { return JSON.parse(localStorage.getItem(VEH2_DB_KEY) || '[]'); } catch { return []; } }
+    function saveVehBatches(list) { try { localStorage.setItem(VEH2_DB_KEY, JSON.stringify(list)); } catch {} }
+
+    function buildVehSearchSummary(list) {
+      if (!Array.isArray(list)) return '';
+      return list.map((c, i) => {
+        if (!c || !c.active) return '';
+        const z = Array.isArray(c.zones) ? c.zones.join(',') : '';
+        return `#${i + 1}:${[c.kind, c.controlNo, c.vehicleType, c.dept, c.plateMain, c.plateSub, c.expireBig, z].filter(Boolean).join(' ')}`;
+      }).filter(Boolean).join(' | ');
+    }
+
+    function updateVehStatusBadge() {
+      const badge = document.getElementById('vehStatusBadge'); if (!badge) return;
+      const isDone = vehBatchStatus === 'completed';
+      badge.textContent = isDone ? 'สร้างเสร็จแล้ว (พร้อมพิมพ์)' : 'กำลังสร้าง (ฉบับร่าง)';
+      badge.className = 'badge ' + (isDone ? 'badge-done' : 'badge-draft');
+    }
+
+    function renderVehSummaryBar() {
+      const bar = document.getElementById('vehSummaryBar'); if (!bar) return;
+      const activeCount = vehCards.filter((c) => c.active).length;
+      const whiteCount = vehCards.filter((c) => c.active && (c.bgColor || 'white') === 'white').length;
+      const yellowCount = vehCards.filter((c) => c.active && c.bgColor === 'yellow').length;
+      const blueCount = vehCards.filter((c) => c.active && c.bgColor === 'blue').length;
+      bar.innerHTML = `<span class="summary-chip">ใช้งาน ${activeCount}/2 บล็อก</span><span class="summary-chip">ขาว ${whiteCount}</span><span class="summary-chip">เหลือง ${yellowCount}</span><span class="summary-chip">น้ำเงิน ${blueCount}</span>`;
+    }
+
+    function saveVehBatch(forceStatus) {
+      const nameInput = document.getElementById('inpVehBatchName');
+      vehBatchStatus = forceStatus || vehBatchStatus || 'draft';
+      updateVehStatusBadge();
+      const name = nameInput.value.trim() || `ชุดบัตรรถ ${new Date().toLocaleString('th-TH')}`;
+      nameInput.value = name;
+      const list = getVehBatches();
+      const id = vehBatchId || `v2_${Date.now()}`;
+      vehBatchId = id;
+      const rec = {
+        id,
+        batch_name: name,
+        status: vehBatchStatus,
+        search_summary: buildVehSearchSummary(vehCards),
+        cards: JSON.parse(JSON.stringify(vehCards)),
+        updated_at: new Date().toISOString()
+      };
+      const idx = list.findIndex((x) => x.id === id);
+      if (idx >= 0) list[idx] = rec; else list.unshift(rec);
+      saveVehBatches(list);
+      saveVehAuto();
+      document.getElementById('vehStatus').textContent = vehBatchStatus === 'completed' ? 'บันทึกเสร็จสิ้นในเครื่องแล้ว' : 'บันทึกฉบับร่างในเครื่องแล้ว';
+      renderVehList();
+    }
+
+    function duplicateVehBatch() {
+      const baseName = document.getElementById('inpVehBatchName').value.trim() || 'ชุดบัตรรถ';
+      vehBatchId = null;
+      vehBatchStatus = 'draft';
+      document.getElementById('inpVehBatchName').value = `${baseName} (สำเนา)`;
+      updateVehStatusBadge();
+      saveVehBatch('draft');
+    }
+
+    function newVehBatch() {
+      vehBatchId = null;
+      vehBatchStatus = 'draft';
+      document.getElementById('inpVehBatchName').value = '';
+      vehCards = [createVehCard(true), createVehCard(false)];
+      vehSelected = 0;
+      updateVehStatusBadge();
+      saveVehAuto();
+      document.getElementById('vehStatus').textContent = 'สร้างแผ่นใหม่แล้ว';
+      renderVeh();
+      renderVehList();
+    }
+
+    function scheduleVehSearch() { clearTimeout(vehSearchTimer); vehSearchTimer = setTimeout(() => renderVehList(), 250); }
+    function resetVehSearch() {
+      document.getElementById('inpVehSearch').value = '';
+      document.getElementById('selVehFilter').value = 'all';
+      renderVehList();
+    }
+
+    function renderVehList() {
+      const q = (document.getElementById('inpVehSearch')?.value || '').trim().toLowerCase();
+      const f = document.getElementById('selVehFilter')?.value || 'all';
+      const rows = getVehBatches().filter((r) => {
+        if (f !== 'all' && r.status !== f) return false;
+        if (!q) return true;
+        const summary = r.search_summary || buildVehSearchSummary(r.cards);
+        return `${r.batch_name || ''} ${r.status || ''} ${summary}`.toLowerCase().includes(q);
+      });
+      const wrap = document.getElementById('vehDbList'); wrap.innerHTML = '';
+      if (!rows.length) {
+        wrap.innerHTML = '<div style="font-size:12px; color:#64748b;">ไม่พบรายการ</div>';
+        return;
+      }
+      rows.forEach((r) => {
+        const div = document.createElement('div'); div.className = 'db-item';
+        div.innerHTML = `<div style="min-width:0;"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.batch_name)}</div><span class="badge ${r.status === 'completed' ? 'badge-done' : 'badge-draft'}">${r.status === 'completed' ? 'เสร็จสิ้น' : 'ร่าง'}</span></div><div style="display:flex;gap:4px;"><button class="btn" style="padding:3px 7px;font-size:11px;" onclick="loadVehBatch('${r.id}')">เปิด</button><button class="btn btn-danger-outline" style="padding:3px 7px;font-size:11px;" onclick="deleteVehBatch('${r.id}')">ลบ</button></div>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    function loadVehBatch(id) {
+      const r = getVehBatches().find((x) => x.id === id); if (!r) return;
+      vehBatchId = r.id;
+      vehBatchStatus = r.status || 'draft';
+      document.getElementById('inpVehBatchName').value = r.batch_name || '';
+      vehCards = r.cards.map((c) => createVehCard(c.active !== false, c));
+      vehSelected = 0;
+      updateVehStatusBadge();
+      saveVehAuto();
+      document.getElementById('vehStatus').textContent = `เปิดชุด "${r.batch_name}" แล้ว`;
+      renderVeh();
+      renderVehList();
+    }
+
+    function deleteVehBatch(id) {
+      saveVehBatches(getVehBatches().filter((x) => x.id !== id));
+      if (vehBatchId === id) vehBatchId = null;
+      renderVehList();
+    }
+
+    function exportVehJson() {
+      const name = document.getElementById('inpVehBatchName').value.trim() || 'ชุดบัตรรถ';
+      const data = { type: 'nan_vehicle2_batch_v1', batch_name: name, status: vehBatchStatus, cards: vehCards };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      a.download = `${name.replace(/[^\wก-๙-]+/g, '_')}.json`;
+      a.click();
+    }
+
+    function importVehJson(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.cards) && data.cards.length === 2) {
+            vehBatchId = null;
+            vehBatchStatus = data.status === 'completed' ? 'completed' : 'draft';
+            vehCards = data.cards.map((c) => createVehCard(c.active !== false, c));
+            document.getElementById('inpVehBatchName').value = data.batch_name || 'ชุดบัตรรถ (นำเข้า)';
+            updateVehStatusBadge();
+            saveVehAuto();
+            document.getElementById('vehStatus').textContent = 'นำเข้า JSON สำเร็จ';
+            renderVeh();
+            renderVehList();
+          }
+        } catch {}
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function selectVehSlot(i) { vehSelected = i; renderVeh(); }
+    function toggleVehActive(st) { vehCards[vehSelected].active = st; saveVehAuto(); renderVeh(); }
+    function copyVehFromOther() { const other = vehSelected === 0 ? 1 : 0; vehCards[vehSelected] = { ...JSON.parse(JSON.stringify(vehCards[other])), active: true }; saveVehAuto(); renderVeh(); }
+    function setVehBg(color) { vehCards[vehSelected].bgColor = color; vehCards[vehSelected].active = true; saveVehAuto(); renderVeh(); }
+    function applyVehBgToAll() { const color = vehCards[vehSelected].bgColor; vehCards.forEach((c) => { c.bgColor = color; }); saveVehAuto(); renderVeh(); }
+    function updateVehField(k, v) { vehCards[vehSelected][k] = v; vehCards[vehSelected].active = true; saveVehAuto(); renderVeh(); }
+    function addVehZone() { vehCards[vehSelected].zones.push(''); saveVehAuto(); renderVeh(); }
+    function removeVehZone() { if (vehCards[vehSelected].zones.length > 0) { vehCards[vehSelected].zones.pop(); saveVehAuto(); renderVeh(); } }
+    
+   
+    function updateVehPrintMode(v) { vehPrintMode = v; applyVehPrintMode(); }
+    function toggleVehSwapBack(v) { vehSwapBack = Boolean(v); renderVeh(); }
+    function applyVehPrintMode() {
+      const f = document.getElementById('vehFrontPage'), b = document.getElementById('vehBackPage');
+      const lf = document.getElementById('lblVehFront'), lb = document.getElementById('lblVehBack');
+      f.classList.toggle('hidden', vehPrintMode === 'back'); lf.classList.toggle('hidden', vehPrintMode === 'back');
+      b.classList.toggle('hidden', vehPrintMode === 'front'); lb.classList.toggle('hidden', vehPrintMode === 'front');
+    }
+    function renderVeh() {
+      updateVehStatusBadge();
+      updateSignerSyncBadge();
+      renderSignerPanel();
+      renderVehSummaryBar();
+      const c = vehCards[vehSelected];
+      document.getElementById('btnVehSlot0').className = 'slot-btn' + (vehCards[0].active ? ' active-data' : '') + (vehSelected === 0 ? ' selected' : '');
+      document.getElementById('btnVehSlot1').className = 'slot-btn' + (vehCards[1].active ? ' active-data' : '') + (vehSelected === 1 ? ' selected' : '');
+      document.getElementById('vehSlotBadge').textContent = `บล็อกที่ ${vehSelected + 1}`;
+      document.getElementById('vehFormNum').textContent = `บล็อกที่ ${vehSelected + 1}`;
+
+      document.getElementById('vWhite').classList.toggle('active', c.bgColor === 'white');
+      document.getElementById('vYellow').classList.toggle('active', c.bgColor === 'yellow');
+      document.getElementById('vBlue').classList.toggle('active', c.bgColor === 'blue');
+      document.getElementById('vKind').value = c.kind; document.getElementById('vExpireBig').value = c.expireBig;
+      document.getElementById('vControlNo').value = c.controlNo; document.getElementById('vVehicleType').value = c.vehicleType;
+      document.getElementById('vDept').value = c.dept; document.getElementById('vIssueDate').value = c.issueDate;
+      document.getElementById('vExpireDate').value = c.expireDate; document.getElementById('vPlateMain').value = c.plateMain;
+   
+   
+      document.getElementById('selVehPrintMode').value = vehPrintMode; document.getElementById('chkVehSwapBack').checked = vehSwapBack;
+
+      const zEditor = document.getElementById('vehZonesEditor'); zEditor.innerHTML = '';
+      c.zones.forEach((z, zi) => { const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 2; inp.className = 'veh-zone-inp'; inp.value = z; inp.oninput = (e) => { vehCards[vehSelected].zones[zi] = e.target.value; saveVehAuto(); renderVeh(); }; zEditor.appendChild(inp); });
+
+      const front = document.getElementById('vehFrontPage'); front.innerHTML = '';
+      vehCards.forEach((item, idx) => {
+        const slot = document.createElement('div'); slot.className = 'veh-slot' + (idx === vehSelected ? ' selected-ring' : ''); slot.onclick = () => selectVehSlot(idx);
+        if (!item.active) slot.innerHTML = `<div class="veh-empty"><strong>บล็อกที่ ${idx + 1}</strong><span>(ว่าง) คลิกเพื่อเพิ่มบัตรรถ</span></div>`;
+        else {
+          const sigSrc = showGlobalSignerSig ? globalSignerSig : '';
+	  const signerLabel = globalSigner;
+          const sigHtml = sigSrc
+            ? `<div style="height:${globalSignerHeight}mm; max-width:56mm; overflow:hidden; display:flex; align-items:flex-end; justify-content:center; margin-bottom:1.5mm;"><img src="${escapeAttr(sigSrc)}" class="veh-signer-img" style="--veh-signer-h:${globalSignerHeight}mm; max-height:100%; max-width:100%; object-fit:contain; margin-bottom:0;" /></div>`
+            : `<div style="height:${globalSignerHeight}mm; margin-bottom:1.5mm;"></div>`;
+          slot.innerHTML = `<div class="vehicle-card ${item.bgColor === 'yellow' ? 'theme-yellow' : item.bgColor === 'blue' ? 'theme-blue' : ''}"><div class="veh-title">บัตรอนุญาตยานพาหนะ ${escapeHtml(item.kind)}<br/>ท่าอากาศยานน่านนคร</div><img src="${escapeAttr(LOGO_URL)}" class="veh-logo" /><div class="veh-expire-box"><div class="veh-expire-label">หมดอายุ</div><div class="veh-expire-date">${escapeHtml(item.expireBig)}</div></div><div class="veh-info"><div>ทะเบียนควบคุมเลขที่ ${escapeHtml(item.controlNo)}</div><div>ใช้กับยานพาหนะประเภท ${escapeHtml(item.vehicleType)}</div><div>สังกัด ${escapeHtml(item.dept)}</div><div>วันที่ออกบัตร ${escapeHtml(item.issueDate)}</div><div>วันที่หมดอายุ ${escapeHtml(item.expireDate)}</div></div><div class="veh-zones-wrap">${item.zones.map((z) => `<div class="veh-zone-box">${escapeHtml(z)}</div>`).join('')}</div><div class="veh-plate-box"><div class="veh-plate-main">${escapeHtml(item.plateMain)}</div>${item.plateSub ? `<div class="veh-plate-sub">${escapeHtml(item.plateSub)}</div>` : ''}</div><div class="veh-signer-row"><div class="veh-signer-block">${sigHtml}<div>${escapeHtml(signerLabel)}<br/>ผู้ออกบัตร</div></div></div></div>`;
+        }
+        front.appendChild(slot);
+      });
+
+      const back = document.getElementById('vehBackPage');
+      back.innerHTML = '';
+      const order = vehSwapBack ? [1, 0] : [0, 1];
+      order.forEach((idx) => {
+        const item = vehCards[idx];
+        const slot = document.createElement('div');
+        slot.className = 'veh-slot' + (idx === vehSelected ? ' selected-ring' : '');
+        slot.onclick = () => selectVehSlot(idx);
+
+        if (!item.active) {
+          slot.innerHTML = `<div class="veh-empty"><strong>หลังบล็อก ${idx + 1}</strong><span>(ว่าง)</span></div>`;
+        } else {
+          const rule2Text = item.kind === 'ชนิดชั่วคราว'
+            ? '2. ให้ใช้ได้กับยานพาหนะที่เข้าในเขตพื้นที่หวงห้ามเป็นการชั่วคราวเท่านั้น'
+            : '2. ให้ใช้ได้กับยานพาหนะที่เข้าในเขตพื้นที่หวงห้าม';
+
+          slot.innerHTML = `<div class="vehicle-back"><div><div class="veh-back-dates"><div>วันที่ออกบัตร ${escapeHtml(item.issueDate)}</div><div>วันหมดอายุ ${escapeHtml(item.expireDate || item.expireBig)}</div></div><div class="veh-back-title">คำเตือน</div><div class="veh-back-rules"><div>1. ต้องแสดงบัตรอนุญาตยานพาหนะนี้ ในบริเวณที่สามารถมองเห็นได้ชัดเจน</div><div>${rule2Text}</div><div>3. เมื่อบัตรสูญหายต้องแจ้งท่าอากาศยานน่านนครทันที</div><div>4. เมื่อสิ้นภารกิจต้องคืนบัตรให้แก่ท่าอากาศยานน่านนครทันที</div></div></div><div class="veh-back-footer">โปรดช่วยกันรักษาความปลอดภัย</div></div>`;
+        }
+
+        back.appendChild(slot);
+      });
+
+      applyVehPrintMode();
+    }
+
+    function triggerPrint() { window.print(); }
+
+    loadPersistentSignerLocal(); loadAutosaveLocal();
+    try {
+      const s = JSON.parse(localStorage.getItem(VEH2_AUTO_KEY) || 'null');
+      if (s?.cards?.length === 2) {
+        vehBatchId = s.id || null;
+        vehBatchStatus = s.status || 'draft';
+        vehCards = s.cards.map((c) => createVehCard(c.active !== false, c));
+        document.getElementById('inpVehBatchName').value = s.name || '';
+      }
+    } catch {}
+
+    renderAll(); refreshBatchList(); renderVeh(); renderVehList(); loadPersistentSignerFromSupabase();
+  </script>
+</body>
+</html>
