@@ -858,7 +858,7 @@
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}`, {
           method: 'POST',
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+          headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify({ id: SUPABASE_SETTINGS_ID, signer_title: globalSigner, signature_data: globalSignerSig, signer_height: globalSignerHeight, show_signature: showGlobalSignerSig, updated_at: new Date().toISOString() })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -869,7 +869,7 @@
     async function loadPersistentSignerFromSupabase() {
       if (!hasSupabase()) return;
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}?id=eq.${encodeURIComponent(SUPABASE_SETTINGS_ID)}&select=*`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}?id=eq.${encodeURIComponent(SUPABASE_SETTINGS_ID)}&select=*`, { headers: { apikey: SUPABASE_ANON_KEY } });
         if (!res.ok) return;
         const rows = await res.json(); const row = rows[0]; if (!row) return;
         if (typeof row.signer_title === 'string' && row.signer_title.trim()) globalSigner = row.signer_title;
@@ -916,7 +916,7 @@
       if (hasSupabase()) {
         try {
           const url = currentBatchId ? `${SUPABASE_URL}/rest/v1/${SUPABASE_BATCHES_TABLE}?id=eq.${encodeURIComponent(currentBatchId)}` : `${SUPABASE_URL}/rest/v1/${SUPABASE_BATCHES_TABLE}`;
-          const res = await fetch(url, { method: currentBatchId ? 'PATCH' : 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(payload) });
+          const res = await fetch(url, { method: currentBatchId ? 'PATCH' : 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(payload) });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const rows = await res.json(); if (rows[0]?.id) currentBatchId = rows[0].id;
           autoSaveLocal(); savePersistentSignerLocal(); setStatus('บันทึกไปยัง Supabase แล้ว'); await refreshBatchList(); return;
