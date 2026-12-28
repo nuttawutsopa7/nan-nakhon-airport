@@ -918,7 +918,16 @@
       } catch {}
     }
     function getLocalBatches() { try { return JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || '[]'); } catch { return []; } }
+	 
     function saveLocalBatches(list) { try { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(list)); } catch {} }
+	 function upsertLocalBatch(row) {
+  if (!row || typeof getLocalBatches !== 'function' || typeof saveLocalBatches !== 'function') return;
+  const rows = getLocalBatches();
+  const idx = rows.findIndex((x) => String(x.id) === String(row.id));
+  if (idx >= 0) rows[idx] = { ...rows[idx], ...row };
+  else rows.unshift(row);
+  saveLocalBatches(rows);
+}
     function matchesSearch(record, query, statusFilter) {
       if (statusFilter && statusFilter !== 'all' && record.status !== statusFilter) return false;
       const q = String(query || '').trim().toLowerCase(); if (!q) return true;
@@ -929,31 +938,70 @@
     function resetSearchDb() { document.getElementById('inpSearchDb').value = ''; document.getElementById('selFilterStatus').value = 'all'; refreshBatchList(); }
 
     async function saveBatch(forceStatus) {
-      const nameInput = document.getElementById('inpBatchName');
-      const status = forceStatus || currentBatchStatus || 'draft';
-      currentBatchStatus = status; updateCurrentStatusBadge();
-      const batchName = nameInput.value.trim() || `ชุดบัตร ${new Date().toLocaleString('th-TH')}`;
-      nameInput.value = batchName;
-      const payload = { batch_name: batchName, status, global_signer: globalSigner, global_signer_sig: globalSignerSig, global_signer_height: globalSignerHeight, show_signer_sig: showGlobalSignerSig, search_summary: buildSearchSummary(cards), cards_json: cards, updated_at: new Date().toISOString() };
-      if (supabaseClient) {
-  try {
-    const isUuid = typeof currentBatchId === 'string' &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(currentBatchId);
+  const nameInput = document.getElementById('inpBatchName');
+  const status = forceStatus || currentBatchStatus || 'draft';
+  currentBatchStatus = status;
+  updateCurrentStatusBadge();
+  const batchName = nameInput.value.trim() || `ชุดบัตร ${new Date().toLocaleString('th-TH')}`;
+  nameInput.value = batchName;
 
-    const query = supabaseClient.from(SUPABASE_BATCHES_TABLE);
-    const { data: rows, error } = isUuid
-      ? await query.update(payload).eq('id', currentBatchId).select()
-      : await query.insert(payload).select();
+  const payload = {
+    batch_name: batchName,
+    status,
+    global_signer: globalSigner,
+    global_signer_sig: globalSignerSig,
+    global_signer_height: globalSignerHeight,
+    show_signer_sig: showGlobalSignerSig,
+    search_summary: buildSearchSummary(cards),
+    cards_json: cards,
+    updated_at: new Date().toISOString()
+  };
 
-    if (error) throw error;
-    if (rows?.[0]?.id) currentBatchId = rows[0].id;
-    autoSaveLocal();
-    savePersistentSignerLocal();
-    setStatus('บันทึกไปยัง Supabase แล้ว');
-    await refreshBatchList();
-    return;
-  } catch (err) {
-    console.error('Supabase saveBatch error:', err);
+  const optimisticId = currentBatchId || `local-${Date.now()}`;
+  const optimisticRow = {
+    id: optimisticId,
+    batch_name: payload.batch_name,
+    status: payload.status,
+    global_signer: payload.global_signer,
+    global_signer_sig: payload.global_signer_sig,
+    global_signer_height: payload.global_signer_height,
+    show_signer_sig: payload.show_signer_sig,
+    search_summary: payload.search_summary,
+    cards_json: payload.cards_json,
+    updated_at: payload.updated_at
+  };
+
+  upsertLocalBatch(optimisticRow);
+  autoSaveLocal();
+  savePersistentSignerLocal();
+  setStatus('กำลังบันทึก...');
+  refreshBatchList();
+
+  if (supabaseClient) {
+    try {
+      const isUuid = typeof currentBatchId === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(currentBatchId);
+
+      const query = supabaseClient.from(SUPABASE_BATCHES_TABLE);
+      const { data: rows, error } = isUuid
+        ? await query.update(payload).eq('id', currentBatchId).select()
+        : await query.insert(payload).select();
+
+      if (error) throw error;
+
+      const saved = rows?.[0];
+      if (saved?.id) {
+        saveLocalBatches(getLocalBatches().filter((x) => String(x.id) !== String(optimisticId)));
+        currentBatchId = saved.id;
+        upsertLocalBatch(saved);
+      }
+      setStatus('บันทึกไปยัง Supabase แล้ว');
+      refreshBatchList();
+      return;
+    } catch (err) {
+      console.error('Supabase saveBatch error:', err);
+      setStatus('บันทึกในเครื่องแล้ว (รอซิงก์ Supabase)');
+    }
   }
 }
       const list = getLocalBatches(); const id = currentBatchId || `local_${Date.now()}`; currentBatchId = id;
@@ -1057,31 +1105,38 @@
       renderAll();
     }
 
-    async function deleteBatch(id) {
-      if (!confirm('ต้องการลบชุดบัตรนี้ใช่หรือไม่?')) return;
+   async function deleteBatch(id) {
+  if (!confirm('ต้องการลบชุดบัตรนี้ใช่หรือไม่?')) return;
 
-      if (supabaseClient) {
-        try {
-          const { error } = await supabaseClient
-            .from(SUPABASE_BATCHES_TABLE)
-            .delete()
-            .eq('id', id);
-          if (error) {
-            console.error('deleteBatch Supabase error:', error);
-            alert(`ลบบน Supabase ไม่สำเร็จ: ${error.message}`);
-            return;
-          }
-        } catch (err) {
-          console.error('deleteBatch exception:', err);
-          alert('ลบบน Supabase ไม่สำเร็จ');
-          return;
-        }
-      }
+  const prevRows = getLocalBatches();
+  const target = prevRows.find((x) => String(x.id) === String(id)) || null;
 
-      saveLocalBatches(getLocalBatches().filter((x) => String(x.id) !== String(id)));
-      if (String(currentBatchId) === String(id)) currentBatchId = null;
-      await refreshBatchList();
+  saveLocalBatches(prevRows.filter((x) => String(x.id) !== String(id)));
+  if (String(currentBatchId) === String(id)) currentBatchId = null;
+  refreshBatchList();
+  setStatus('กำลังลบ...');
+
+  const isUuid = typeof id === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+  if (supabaseClient && isUuid) {
+    try {
+      const { error } = await supabaseClient
+        .from(SUPABASE_BATCHES_TABLE)
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+      setStatus('ลบชุดบัตรแล้ว');
+    } catch (err) {
+      console.error('deleteBatch Supabase error:', err);
+      if (target) upsertLocalBatch(target);
+      refreshBatchList();
+      alert(`ลบบน Supabase ไม่สำเร็จ: ${err.message}`);
     }
+  } else {
+    setStatus('ลบชุดบัตรแล้ว');
+  }
+}
 function newBatch() {
   try {
     currentBatchId = null;
