@@ -742,7 +742,44 @@
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+let realtimeChannel = null;
+let realtimeRefreshTimer = null;
 
+function subscribeSupabaseRealtime() {
+  if (!supabaseClient || realtimeChannel) return;
+
+  const scheduleRefresh = () => {
+    clearTimeout(realtimeRefreshTimer);
+    realtimeRefreshTimer = setTimeout(() => {
+      if (typeof refreshBatchList === 'function') refreshBatchList();
+    }, 150);
+  };
+
+  realtimeChannel = supabaseClient
+    .channel('nan-nakhon-realtime')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: SUPABASE_BATCHES_TABLE },
+      scheduleRefresh
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: SUPABASE_SETTINGS_TABLE },
+      (payload) => {
+        const row = payload.new;
+        if (row && row.id === SUPABASE_SETTINGS_ID) {
+          if (typeof row.signer_title === 'string' && row.signer_title.trim()) globalSigner = row.signer_title;
+          if (typeof row.signature_data === 'string') globalSignerSig = row.signature_data;
+          if (typeof row.signer_height === 'number') globalSignerHeight = row.signer_height;
+          if (typeof row.show_signature === 'boolean') showGlobalSignerSig = row.show_signature;
+          if (typeof savePersistentSignerLocal === 'function') savePersistentSignerLocal();
+          if (typeof renderSignerPanel === 'function') renderSignerPanel();
+          if (typeof renderAll === 'function') renderAll();
+        }
+      }
+    )
+    .subscribe();
+}
 
     let currentMode = 'person';
     let currentBatchId = null, currentBatchStatus = 'draft';
@@ -1632,7 +1669,7 @@ document.getElementById('vPlateSub').value = c.plateSub || '';
       }
     } catch {}
 
-    renderAll(); refreshBatchList(); renderVeh(); renderVehList(); loadPersistentSignerFromSupabase();
+    renderAll(); refreshBatchList(); renderVeh(); renderVehList(); loadPersistentSignerFromSupabase(); subscribeSupabaseRealtime();
   </script>
 </body>
 </html>
