@@ -1008,7 +1008,7 @@
       const record = { id, ...payload }; const idx = list.findIndex((x) => x.id === id);
       if (idx >= 0) list[idx] = record; else list.unshift(record);
       saveLocalBatches(list); autoSaveLocal(); savePersistentSignerLocal(); setStatus('บันทึกในเครื่องแล้ว'); refreshBatchList();
-    }
+    
 
     async function duplicateBatch() {
       const baseName = document.getElementById('inpBatchName').value.trim() || 'ชุดบัตร';
