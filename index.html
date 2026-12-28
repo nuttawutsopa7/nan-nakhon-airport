@@ -724,8 +724,8 @@
   </main>
 
  <script>
-    const SUPABASE_URL = 'https://scuwofitxdbrxcslzkfw.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjdXdvZml0eGRicnhjc2x6a2Z3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNTk4MzIsImV4cCI6MjExMzkzNTgzMn0.Lge8PqUQmp1bvzXuJjm-ij1SVH8ISJLFjpRec93s08k';
+    const SUPABASE_URL = 'https://vavxrjarrozossyzhhma.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_x8o3igxnAfzWAQOAp3wySg_z4XF5Sjg';
     const SUPABASE_BATCHES_TABLE = 'access_pass_batches';
     const SUPABASE_SETTINGS_TABLE = 'signer_settings';
     const SUPABASE_SETTINGS_ID = 'default';
@@ -853,6 +853,10 @@
         if (typeof d.showSig === 'boolean') showGlobalSignerSig = d.showSig;
       } catch {}
     }
+	 function savePersistentSigner() {
+  savePersistentSignerLocal();
+  scheduleSignerSupabaseSync();
+}
   async function savePersistentSignerToSupabase() {
       if (!hasSupabase()) return;
       try {
@@ -1414,7 +1418,9 @@
       document.getElementById('vKind').value = c.kind; document.getElementById('vExpireBig').value = c.expireBig;
       document.getElementById('vControlNo').value = c.controlNo; document.getElementById('vVehicleType').value = c.vehicleType;
       document.getElementById('vDept').value = c.dept; document.getElementById('vIssueDate').value = c.issueDate;
-      document.getElementById('vExpireDate').value = c.expireDate; document.getElementById('vPlateMain').value = c.plateMain;
+      document.getElementById('vExpireDate').value = c.expireDate;
+document.getElementById('vPlateMain').value = c.plateMain;
+document.getElementById('vPlateSub').value = c.plateSub || '';
    
    
       document.getElementById('selVehPrintMode').value = vehPrintMode; document.getElementById('chkVehSwapBack').checked = vehSwapBack;
