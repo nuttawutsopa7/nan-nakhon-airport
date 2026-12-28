@@ -937,10 +937,14 @@
       const payload = { batch_name: batchName, status, global_signer: globalSigner, global_signer_sig: globalSignerSig, global_signer_height: globalSignerHeight, show_signer_sig: showGlobalSignerSig, search_summary: buildSearchSummary(cards), cards_json: cards, updated_at: new Date().toISOString() };
       if (supabaseClient) {
   try {
+    const isUuid = typeof currentBatchId === 'string' &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(currentBatchId);
+
     const query = supabaseClient.from(SUPABASE_BATCHES_TABLE);
-    const { data: rows, error } = currentBatchId
+    const { data: rows, error } = isUuid
       ? await query.update(payload).eq('id', currentBatchId).select()
       : await query.insert(payload).select();
+
     if (error) throw error;
     if (rows?.[0]?.id) currentBatchId = rows[0].id;
     autoSaveLocal();
@@ -948,7 +952,9 @@
     setStatus('บันทึกไปยัง Supabase แล้ว');
     await refreshBatchList();
     return;
-  } catch {}
+  } catch (err) {
+    console.error('Supabase saveBatch error:', err);
+  }
 }
       const list = getLocalBatches(); const id = currentBatchId || `local_${Date.now()}`; currentBatchId = id;
       const record = { id, ...payload }; const idx = list.findIndex((x) => x.id === id);
