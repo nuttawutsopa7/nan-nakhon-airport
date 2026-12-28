@@ -1082,7 +1082,33 @@
       if (String(currentBatchId) === String(id)) currentBatchId = null;
       await refreshBatchList();
     }
+function newBatch() {
+  try {
+    currentBatchId = null;
+    currentBatchStatus = 'draft';
+    selectedIndex = 0;
+    cards = Array.from({ length: 9 }, (_, i) => createEmptyCard(i === 0));
 
+    const nameEl = document.getElementById('inpBatchName');
+    if (nameEl) nameEl.value = '';
+
+    if (typeof autoSaveLocal === 'function') autoSaveLocal();
+    if (typeof renderAll === 'function') {
+      renderAll();
+    } else {
+      if (typeof renderA4 === 'function') renderA4();
+      if (typeof renderVeh === 'function') renderVeh();
+      if (typeof refreshBatchList === 'function') refreshBatchList();
+    }
+    if (typeof setStatus === 'function') {
+      setStatus('สร้างชุดบัตรใหม่แล้ว (ยังไม่ได้บันทึกลง Supabase)');
+    }
+  } catch (err) {
+    console.error('newBatch error:', err);
+    alert(`สร้างแผ่นใหม่ไม่สำเร็จ: ${err.message}`);
+  }
+}
+window.newBatch = newBatch;
     function toggleShowSignature(v) { showGlobalSignerSig = Boolean(v); savePersistentSigner(); renderSignerPanel(); renderA4(); renderVeh(); }
     function toggleVehShowSignature(v) { toggleShowSignature(v); }
     function uploadGlobalSignature(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { globalSignerSig = ev.target.result; showGlobalSignerSig = true; savePersistentSigner(); renderSignerPanel(); renderA4(); renderVeh(); }; r.readAsDataURL(f); e.target.value = ''; }
