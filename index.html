@@ -858,31 +858,24 @@
   scheduleSignerSupabaseSync();
 }
   async function savePersistentSignerToSupabase() {
-      if (!hasSupabase()) return;
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}`, {
-          method: 'POST',
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-            Prefer: 'resolution=merge-duplicates,return=minimal'
-          },
-          body: JSON.stringify({
-            id: SUPABASE_SETTINGS_ID,
-            signer_title: globalSigner,
-            signature_data: globalSignerSig,
-            signer_height: globalSignerHeight,
-            show_signature: showGlobalSignerSig,
-            updated_at: new Date().toISOString()
-          })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setSignerStatus('ซิงก์ลายเซ็นขึ้น Supabase แล้ว');
-      } catch (err) {
-        setSignerStatus(`ซิงก์ Supabase ไม่สำเร็จ (${err.message})`);
-      }
-    }
+  if (!supabaseClient) return;
+  try {
+    const { error } = await supabaseClient
+      .from(SUPABASE_SETTINGS_TABLE)
+      .upsert({
+        id: SUPABASE_SETTINGS_ID,
+        signer_title: globalSigner,
+        signature_data: globalSignerSig,
+        signer_height: globalSignerHeight,
+        show_signature: showGlobalSignerSig,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+    if (error) throw error;
+    setSignerStatus('ซิงก์ลายเซ็นขึ้น Supabase แล้ว');
+  } catch (err) {
+    setSignerStatus(`ซิงก์ Supabase ไม่สำเร็จ (${err.message})`);
+  }
+}
 
     function scheduleSignerSupabaseSync() {
       if (!hasSupabase()) return;
@@ -891,31 +884,24 @@
     }
 
     async function loadPersistentSignerFromSupabase() {
-      if (!hasSupabase()) return;
-      try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/${SUPABASE_SETTINGS_TABLE}?id=eq.${encodeURIComponent(SUPABASE_SETTINGS_ID)}&select=*`,
-          {
-            headers: {
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-            }
-          }
-        );
-        if (!res.ok) return;
-        const rows = await res.json();
-        const row = rows[0];
-        if (!row) return;
-        if (typeof row.signer_title === 'string' && row.signer_title.trim()) globalSigner = row.signer_title;
-        if (typeof row.signature_data === 'string') globalSignerSig = row.signature_data;
-        if (typeof row.signer_height === 'number') globalSignerHeight = row.signer_height;
-        if (typeof row.show_signature === 'boolean') showGlobalSignerSig = row.show_signature;
-        savePersistentSignerLocal();
-        renderSignerPanel();
-        renderA4();
-        renderVeh();
-      } catch {}
-    }
+  if (!supabaseClient) return;
+  try {
+    const { data: row, error } = await supabaseClient
+      .from(SUPABASE_SETTINGS_TABLE)
+      .select('*')
+      .eq('id', SUPABASE_SETTINGS_ID)
+      .maybeSingle();
+    if (error || !row) return;
+    if (typeof row.signer_title === 'string' && row.signer_title.trim()) globalSigner = row.signer_title;
+    if (typeof row.signature_data === 'string') globalSignerSig = row.signature_data;
+    if (typeof row.signer_height === 'number') globalSignerHeight = row.signer_height;
+    if (typeof row.show_signature === 'boolean') showGlobalSignerSig = row.show_signature;
+    savePersistentSignerLocal();
+    renderSignerPanel();
+    renderA4();
+    renderVeh();
+  } catch {}
+}
 
     function autoSaveLocal() {
       try { localStorage.setItem(LOCAL_AUTOSAVE_KEY, JSON.stringify({ id: currentBatchId, batch_name: document.getElementById('inpBatchName').value, status: currentBatchStatus, globalSigner, cards })); } catch {}
@@ -949,15 +935,21 @@
       const batchName = nameInput.value.trim() || `ชุดบัตร ${new Date().toLocaleString('th-TH')}`;
       nameInput.value = batchName;
       const payload = { batch_name: batchName, status, global_signer: globalSigner, global_signer_sig: globalSignerSig, global_signer_height: globalSignerHeight, show_signer_sig: showGlobalSignerSig, search_summary: buildSearchSummary(cards), cards_json: cards, updated_at: new Date().toISOString() };
-      if (hasSupabase()) {
-        try {
-          const url = currentBatchId ? `${SUPABASE_URL}/rest/v1/${SUPABASE_BATCHES_TABLE}?id=eq.${encodeURIComponent(currentBatchId)}` : `${SUPABASE_URL}/rest/v1/${SUPABASE_BATCHES_TABLE}`;
-          const res = await fetch(url, { method: currentBatchId ? 'PATCH' : 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(payload) });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const rows = await res.json(); if (rows[0]?.id) currentBatchId = rows[0].id;
-          autoSaveLocal(); savePersistentSignerLocal(); setStatus('บันทึกไปยัง Supabase แล้ว'); await refreshBatchList(); return;
-        } catch {}
-      }
+      if (supabaseClient) {
+  try {
+    const query = supabaseClient.from(SUPABASE_BATCHES_TABLE);
+    const { data: rows, error } = currentBatchId
+      ? await query.update(payload).eq('id', currentBatchId).select()
+      : await query.insert(payload).select();
+    if (error) throw error;
+    if (rows?.[0]?.id) currentBatchId = rows[0].id;
+    autoSaveLocal();
+    savePersistentSignerLocal();
+    setStatus('บันทึกไปยัง Supabase แล้ว');
+    await refreshBatchList();
+    return;
+  } catch {}
+}
       const list = getLocalBatches(); const id = currentBatchId || `local_${Date.now()}`; currentBatchId = id;
       const record = { id, ...payload }; const idx = list.findIndex((x) => x.id === id);
       if (idx >= 0) list[idx] = record; else list.unshift(record);
