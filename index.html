@@ -1176,6 +1176,21 @@ function subscribeSupabaseRealtime() {
     setStatus('ลบชุดบัตรแล้ว');
   }
 }
+	 async function duplicateBatch() {
+  try {
+    const nameEl = document.getElementById('inpBatchName');
+    const baseName = (nameEl?.value || '').trim() || 'ชุดบัตร';
+    currentBatchId = null;
+    currentBatchStatus = 'draft';
+    if (nameEl) nameEl.value = `${baseName} (สำเนา)`;
+    if (typeof updateCurrentStatusBadge === 'function') updateCurrentStatusBadge();
+    await saveBatch('draft');
+  } catch (err) {
+    console.error('duplicateBatch error:', err);
+    alert(`ทำสำเนาไม่สำเร็จ: ${err.message}`);
+  }
+}
+window.duplicateBatch = duplicateBatch;
 function newBatch() {
   try {
     currentBatchId = null;
