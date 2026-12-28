@@ -1018,36 +1018,69 @@
   });
 }
 
-    function loadBatch(id) {
-      const r = getLocalBatches().find((x) => x.id === id); if (!r) return;
-      currentBatchId = r.id; globalSigner = r.global_signer || globalSigner;
+    async function loadBatch(id) {
+      let r = getLocalBatches().find((x) => String(x.id) === String(id)) || null;
+
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_BATCHES_TABLE)
+            .select('*')
+            .eq('id', id)
+            .maybeSingle();
+          if (!error && data) r = data;
+        } catch (err) {
+          console.error('loadBatch Supabase error:', err);
+        }
+      }
+
+      if (!r) return;
+
+      currentBatchId = r.id;
+      globalSigner = r.global_signer || globalSigner;
       if (r.global_signer_sig) globalSignerSig = r.global_signer_sig;
       if (typeof r.global_signer_height === 'number') globalSignerHeight = r.global_signer_height;
       if (typeof r.show_signer_sig === 'boolean') showGlobalSignerSig = r.show_signer_sig;
-      cards = r.cards_json.map((c) => ({ bgColor: 'yellow', ...c }));
-      document.getElementById('inpBatchName').value = r.batch_name || ''; currentBatchStatus = r.status || 'draft';
-      selectedIndex = 0; autoSaveLocal(); savePersistentSignerLocal(); renderAll();
+
+      const rawCards = typeof r.cards_json === 'string'
+        ? JSON.parse(r.cards_json || '[]')
+        : r.cards_json;
+      if (Array.isArray(rawCards)) {
+        cards = rawCards.map((c) => ({ bgColor: 'yellow', ...c }));
+      }
+
+      document.getElementById('inpBatchName').value = r.batch_name || '';
+      currentBatchStatus = r.status === 'completed' ? 'completed' : 'draft';
+      selectedIndex = 0;
+      autoSaveLocal();
+      savePersistentSignerLocal();
+      renderAll();
     }
-    function deleteBatch(id) { saveLocalBatches(getLocalBatches().filter((x) => x.id !== id)); if (currentBatchId === id) currentBatchId = null; refreshBatchList(); }
-    function newBatch() { currentBatchId = null; cards = Array.from({ length: 9 }, (_, i) => createEmptyCard(i === 0)); selectedIndex = 0; document.getElementById('inpBatchName').value = ''; currentBatchStatus = 'draft'; autoSaveLocal(); renderAll(); }
-    function exportJson() {
-      const data = { batch_name: document.getElementById('inpBatchName').value || 'ชุดบัตร', status: currentBatchStatus, global_signer: globalSigner, global_signer_sig: globalSignerSig, global_signer_height: globalSignerHeight, show_signer_sig: showGlobalSignerSig, cards_json: cards };
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `${data.batch_name.replace(/[^\wก-๙-]+/g, '_')}.json`; a.click();
-    }
-    function importJson(event) {
-      const file = event.target.files[0]; if (!file) return; const reader = new FileReader();
-      reader.onload = (e) => {
+
+    async function deleteBatch(id) {
+      if (!confirm('ต้องการลบชุดบัตรนี้ใช่หรือไม่?')) return;
+
+      if (supabaseClient) {
         try {
-          const data = JSON.parse(e.target.result);
-          if (Array.isArray(data.cards_json) && data.cards_json.length === 9) {
-            currentBatchId = null; cards = data.cards_json.map((c) => ({ bgColor: 'yellow', ...c }));
-            globalSigner = data.global_signer || globalSigner; if (data.global_signer_sig) globalSignerSig = data.global_signer_sig;
-            document.getElementById('inpBatchName').value = data.batch_name || ''; currentBatchStatus = data.status || 'draft';
-            autoSaveLocal(); savePersistentSigner(); renderAll();
+          const { error } = await supabaseClient
+            .from(SUPABASE_BATCHES_TABLE)
+            .delete()
+            .eq('id', id);
+          if (error) {
+            console.error('deleteBatch Supabase error:', error);
+            alert(`ลบบน Supabase ไม่สำเร็จ: ${error.message}`);
+            return;
           }
-        } catch {}
-      };
-      reader.readAsText(file); event.target.value = '';
+        } catch (err) {
+          console.error('deleteBatch exception:', err);
+          alert('ลบบน Supabase ไม่สำเร็จ');
+          return;
+        }
+      }
+
+      saveLocalBatches(getLocalBatches().filter((x) => String(x.id) !== String(id)));
+      if (String(currentBatchId) === String(id)) currentBatchId = null;
+      await refreshBatchList();
     }
 
     function toggleShowSignature(v) { showGlobalSignerSig = Boolean(v); savePersistentSigner(); renderSignerPanel(); renderA4(); renderVeh(); }
