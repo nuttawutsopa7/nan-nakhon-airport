@@ -205,11 +205,17 @@
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     .id-card.theme-blue { background: var(--card-blue); }
-    .id-card.theme-blue .card-title-th, .id-card.theme-blue .card-title-en, .id-card.theme-blue .info-label, .id-card.theme-blue .info-val, .id-card.theme-blue .signer-text { color: #ffffff; }
-    .id-card.theme-blue  { filter: invert(1) brightness(2); }
-    .id-card.theme-blue .info-val.expire { color: #fde047; }
-    .id-card.theme-blue .photo-box, .id-card.theme-blue .qr-box { color: #e2e8f0; }
-    .id-card.theme-blue .photo-box.placeholder, .id-card.theme-blue .qr-box.placeholder { border-color: rgba(255, 255, 255, 0.7); }
+.id-card.theme-blue .card-title-th,
+.id-card.theme-blue .card-title-en,
+.id-card.theme-blue .info-label,
+.id-card.theme-blue .info-val,
+.id-card.theme-blue .signer-text { color: #ffffff; }
+.id-card.theme-blue .signer-img { filter: invert(1) brightness(2); }
+.id-card.theme-blue .info-val.expire { color: #fde047; }
+.id-card.theme-blue .photo-box,
+.id-card.theme-blue .qr-box { color: #e2e8f0; }
+.id-card.theme-blue .photo-box.placeholder,
+.id-card.theme-blue .qr-box.placeholder { border-color: rgba(255, 255, 255, 0.7); }
 
     .card-header { display: flex; align-items: center; gap: 2mm; margin-bottom: 1.8mm; flex-shrink: 0; }
     .card-logo { width: 13mm; height: 13mm; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
