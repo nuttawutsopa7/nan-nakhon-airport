@@ -206,7 +206,7 @@
     }
     .id-card.theme-blue { background: var(--card-blue); }
     .id-card.theme-blue .card-title-th, .id-card.theme-blue .card-title-en, .id-card.theme-blue .info-label, .id-card.theme-blue .info-val, .id-card.theme-blue .signer-text { color: #ffffff; }
-    .id-card.theme-blue .signer-img { filter: invert(1) brightness(2); }
+    .id-card.theme-blue  { filter: invert(1) brightness(2); }
     .id-card.theme-blue .info-val.expire { color: #fde047; }
     .id-card.theme-blue .photo-box, .id-card.theme-blue .qr-box { color: #e2e8f0; }
     .id-card.theme-blue .photo-box.placeholder, .id-card.theme-blue .qr-box.placeholder { border-color: rgba(255, 255, 255, 0.7); }
@@ -233,7 +233,7 @@
     .qr-box img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 1px; }
     .signer-row { width: 100%; display: flex; justify-content: flex-end; padding-right: 0.5mm; margin-top: auto; padding-top: 0.5mm; }
     .signer-block { display: inline-flex; flex-direction: column; align-items: center; }
-    .signer-img { max-width: 28mm; height: var(--signer-h, 5.5mm); object-fit: contain; margin-bottom: -0.6mm; transform: translateY(-0.5mm);}
+    .signer-img { max-width: 28mm; height: var(--signer-h, 5.5mm); object-fit: contain; margin-bottom: -0.6mm; transform: translate(1.5mm, -1.5mm);;}
     .signer-text { text-align: center; font-size: 6.2pt; font-weight: 600; line-height: 1.15; color: #000; white-space: nowrap; }
 
     /* บัตรรถ A4 แนวนอน : 2 บล็อกต่อหน้า */
