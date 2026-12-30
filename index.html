@@ -645,7 +645,21 @@
           <button type="button" class="btn" onclick="toggleVehActive(false)">ปล่อยว่าง</button>
         </div>
       </div>
-
+<div class="section">
+        <div class="section-title">
+          <span>ทะเบียนยานพาหนะ</span>
+        </div>
+        <div class="quick-actions">
+          <div class="form-group" style="margin:0; flex:1;">
+            <label>ทะเบียนหลัก (บน)</label>
+            <input type="text" id="inpVehPlateMain" placeholder="เช่น กธ 2569" />
+          </div>
+          <div class="form-group" style="margin:0; flex:1;">
+            <label>จังหวัด (ล่าง)</label>
+            <input type="text" id="inpVehPlateSub" placeholder="เช่น น่าน" />
+          </div>
+        </div>
+      </div>
       <div class="section">
         <div class="section-title"><span>ตั้งค่าการพิมพ์หน้า - หลัง</span></div>
         <div class="form-group" style="margin-bottom:6px;">
@@ -1672,72 +1686,106 @@ window.newBatch = newBatch;
       f.classList.toggle('hidden', vehPrintMode === 'back'); lf.classList.toggle('hidden', vehPrintMode === 'back');
       b.classList.toggle('hidden', vehPrintMode === 'front'); lb.classList.toggle('hidden', vehPrintMode === 'front');
     }
+	 function syncVehPlateInputs() {
+  const c = vehCards[vehSelected];
+  if (!c) return;
+  const mainEl = document.getElementById('vPlateMain');
+  const subEl = document.getElementById('vPlateSub');
+  if (mainEl && document.activeElement !== mainEl) mainEl.value = c.plateMain || '';
+  if (subEl && document.activeElement !== subEl) subEl.value = c.plateSub || '';
+  if (mainEl) mainEl.oninput = () => { c.plateMain = mainEl.value; saveVehAuto(); renderVeh(); };
+  if (subEl) subEl.oninput = () => { c.plateSub = subEl.value; saveVehAuto(); renderVeh(); };
+}
     function renderVeh() {
-      updateVehStatusBadge();
-      updateSignerSyncBadge();
-      renderSignerPanel();
-      renderVehSummaryBar();
-      const c = vehCards[vehSelected];
-      document.getElementById('btnVehSlot0').className = 'slot-btn' + (vehCards[0].active ? ' active-data' : '') + (vehSelected === 0 ? ' selected' : '');
-      document.getElementById('btnVehSlot1').className = 'slot-btn' + (vehCards[1].active ? ' active-data' : '') + (vehSelected === 1 ? ' selected' : '');
-      document.getElementById('vehSlotBadge').textContent = `บล็อกที่ ${vehSelected + 1}`;
-      document.getElementById('vehFormNum').textContent = `บล็อกที่ ${vehSelected + 1}`;
+  updateVehStatusBadge();
+  updateSignerSyncBadge();
+  renderSignerPanel();
+  renderVehSummaryBar();
+  const c = vehCards[vehSelected];
+  document.getElementById('btnVehSlot0').className = 'slot-btn' + (vehCards[0].active ? ' active-data' : '') + (vehSelected === 0 ? ' selected' : '');
+  document.getElementById('btnVehSlot1').className = 'slot-btn' + (vehCards[1].active ? ' active-data' : '') + (vehSelected === 1 ? ' selected' : '');
+  document.getElementById('vehSlotBadge').textContent = `บล็อกที่ ${vehSelected + 1}`;
+  document.getElementById('vehFormNum').textContent = `บล็อกที่ ${vehSelected + 1}`;
 
-      document.getElementById('vWhite').classList.toggle('active', c.bgColor === 'white');
-      document.getElementById('vYellow').classList.toggle('active', c.bgColor === 'yellow');
-      document.getElementById('vBlue').classList.toggle('active', c.bgColor === 'blue');
-      document.getElementById('vKind').value = c.kind; document.getElementById('vExpireBig').value = c.expireBig;
-      document.getElementById('vControlNo').value = c.controlNo; document.getElementById('vVehicleType').value = c.vehicleType;
-      document.getElementById('vDept').value = c.dept; document.getElementById('vIssueDate').value = c.issueDate;
-      document.getElementById('vExpireDate').value = c.expireDate;
-document.getElementById('vPlateMain').value = c.plateMain;
-document.getElementById('vPlateSub').value = c.plateSub || '';
-   
-   
-      document.getElementById('selVehPrintMode').value = vehPrintMode; document.getElementById('chkVehSwapBack').checked = vehSwapBack;
+  document.getElementById('vWhite').classList.toggle('active', c.bgColor === 'white');
+  document.getElementById('vYellow').classList.toggle('active', c.bgColor === 'yellow');
+  document.getElementById('vBlue').classList.toggle('active', c.bgColor === 'blue');
+  document.getElementById('vKind').value = c.kind;
+  document.getElementById('vExpireBig').value = c.expireBig;
+  document.getElementById('vControlNo').value = c.controlNo;
+  document.getElementById('vVehicleType').value = c.vehicleType;
+  document.getElementById('vDept').value = c.dept;
+  document.getElementById('vIssueDate').value = c.issueDate;
+  document.getElementById('vExpireDate').value = c.expireDate;
 
-      const zEditor = document.getElementById('vehZonesEditor'); zEditor.innerHTML = '';
-      c.zones.forEach((z, zi) => { const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 2; inp.className = 'veh-zone-inp'; inp.value = z; inp.oninput = (e) => { vehCards[vehSelected].zones[zi] = e.target.value; saveVehAuto(); renderVeh(); }; zEditor.appendChild(inp); });
+  const mainEl = document.getElementById('vPlateMain');
+  const subEl = document.getElementById('vPlateSub');
+  if (mainEl && document.activeElement !== mainEl) mainEl.value = c.plateMain || '';
+  if (subEl && document.activeElement !== subEl) subEl.value = c.plateSub || '';
 
-      const front = document.getElementById('vehFrontPage'); front.innerHTML = '';
-      vehCards.forEach((item, idx) => {
-        const slot = document.createElement('div'); slot.className = 'veh-slot' + (idx === vehSelected ? ' selected-ring' : ''); slot.onclick = () => selectVehSlot(idx);
-        if (!item.active) slot.innerHTML = `<div class="veh-empty"><strong>บล็อกที่ ${idx + 1}</strong><span>(ว่าง) คลิกเพื่อเพิ่มบัตรรถ</span></div>`;
-        else {
-          const sigSrc = showGlobalSignerSig ? globalSignerSig : '';
-	  const signerLabel = globalSigner;
-          const sigHtml = sigSrc
-            ? `<div style="height:${globalSignerHeight}mm; max-width:56mm; overflow:hidden; display:flex; align-items:flex-end; justify-content:center; margin-bottom:1.5mm;"><img src="${escapeAttr(sigSrc)}" class="veh-signer-img" style="--veh-signer-h:${globalSignerHeight}mm; max-height:100%; max-width:100%; object-fit:contain; margin-bottom:0;" /></div>`
-            : `<div style="height:${globalSignerHeight}mm; margin-bottom:1.5mm;"></div>`;
-          slot.innerHTML = `<div class="vehicle-card ${item.bgColor === 'yellow' ? 'theme-yellow' : item.bgColor === 'blue' ? 'theme-blue' : ''}"><div class="veh-title">บัตรอนุญาตยานพาหนะ ${escapeHtml(item.kind)}<br/>ท่าอากาศยานน่านนคร</div><img src="${escapeAttr(LOGO_URL)}" class="veh-logo" /><div class="veh-expire-box"><div class="veh-expire-label">หมดอายุ</div><div class="veh-expire-date">${escapeHtml(item.expireBig)}</div></div><div class="veh-info"><div>ทะเบียนควบคุมเลขที่ ${escapeHtml(item.controlNo)}</div><div>ใช้กับยานพาหนะประเภท ${escapeHtml(item.vehicleType)}</div><div>สังกัด ${escapeHtml(item.dept)}</div><div>วันที่ออกบัตร ${escapeHtml(item.issueDate)}</div><div>วันที่หมดอายุ ${escapeHtml(item.expireDate)}</div></div><div class="veh-zones-wrap">${item.zones.map((z) => `<div class="veh-zone-box">${escapeHtml(z)}</div>`).join('')}</div><div class="veh-plate-box"><div class="veh-plate-main">${escapeHtml(item.plateMain)}</div>${item.plateSub ? `<div class="veh-plate-sub">${escapeHtml(item.plateSub)}</div>` : ''}</div><div class="veh-signer-row"><div class="veh-signer-block">${sigHtml}<div>${escapeHtml(signerLabel)}<br/>ผู้ออกบัตร</div></div></div></div>`;
-        }
-        front.appendChild(slot);
-      });
+  document.getElementById('selVehPrintMode').value = vehPrintMode;
+  document.getElementById('chkVehSwapBack').checked = vehSwapBack;
 
-      const back = document.getElementById('vehBackPage');
-      back.innerHTML = '';
-      const order = vehSwapBack ? [1, 0] : [0, 1];
-      order.forEach((idx) => {
-        const item = vehCards[idx];
-        const slot = document.createElement('div');
-        slot.className = 'veh-slot' + (idx === vehSelected ? ' selected-ring' : '');
-        slot.onclick = () => selectVehSlot(idx);
+  const zEditor = document.getElementById('vehZonesEditor');
+  zEditor.innerHTML = '';
+  c.zones.forEach((z, zi) => {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.maxLength = 2;
+    inp.className = 'veh-zone-inp';
+    inp.value = z;
+    inp.oninput = (e) => {
+      vehCards[vehSelected].zones[zi] = e.target.value;
+      saveVehAuto();
+      renderVeh();
+    };
+    zEditor.appendChild(inp);
+  });
 
-        if (!item.active) {
-          slot.innerHTML = `<div class="veh-empty"><strong>หลังบล็อก ${idx + 1}</strong><span>(ว่าง)</span></div>`;
-        } else {
-          const rule2Text = item.kind === 'ชนิดชั่วคราว'
-            ? '2. ให้ใช้ได้กับยานพาหนะที่เข้าในเขตพื้นที่หวงห้ามเป็นการชั่วคราวเท่านั้น'
-            : '2. ให้ใช้ได้กับยานพาหนะที่เข้าในเขตพื้นที่หวงห้าม';
-
-          slot.innerHTML = `<div class="vehicle-back"><div><div class="veh-back-dates"><div>วันที่ออกบัตร ${escapeHtml(item.issueDate)}</div><div>วันหมดอายุ ${escapeHtml(item.expireDate || item.expireBig)}</div></div><div class="veh-back-title">คำเตือน</div><div class="veh-back-rules"><div>1. ต้องแสดงบัตรอนุญาตยานพาหนะนี้ ในบริเวณที่สามารถมองเห็นได้ชัดเจน</div><div>${rule2Text}</div><div>3. เมื่อบัตรสูญหายต้องแจ้งท่าอากาศยานน่านนครทันที</div><div>4. เมื่อสิ้นภารกิจต้องคืนบัตรให้แก่ท่าอากาศยานน่านนครทันที</div></div></div><div class="veh-back-footer">โปรดช่วยกันรักษาความปลอดภัย</div></div>`;
-        }
-
-        back.appendChild(slot);
-      });
-
-      applyVehPrintMode();
+  const front = document.getElementById('vehFrontPage');
+  front.innerHTML = '';
+  vehCards.forEach((item, idx) => {
+    const slot = document.createElement('div');
+    slot.className = 'veh-slot' + (idx === vehSelected ? ' selected-ring' : '');
+    slot.onclick = () => selectVehSlot(idx);
+    if (!item.active) {
+      slot.innerHTML = `<div class="veh-empty"><strong>บล็อกที่ ${idx + 1}</strong><span>(ว่าง) คลิกเพื่อเพิ่มบัตรรถ</span></div>`;
+    } else {
+      const sigSrc = showGlobalSignerSig ? globalSignerSig : '';
+      const signerLabel = globalSigner;
+      const sigHtml = sigSrc
+        ? `<div style="height:${globalSignerHeight}mm; max-width:56mm; overflow:hidden; display:flex; align-items:flex-end; justify-content:center; margin-bottom:1.5mm;"><img src="${escapeAttr(sigSrc)}" class="veh-signer-img" style="--veh-signer-h:${globalSignerHeight}mm; max-height:100%; max-width:100%; object-fit:contain; margin-bottom:0;" /></div>`
+        : `<div style="height:${globalSignerHeight}mm; margin-bottom:1.5mm;"></div>`;
+      slot.innerHTML = `<div class="vehicle-card ${item.bgColor === 'yellow' ? 'theme-yellow' : item.bgColor === 'blue' ? 'theme-blue' : ''}"><div class="veh-title">บัตรอนุญาตยานพาหนะ ${escapeHtml(item.kind)}<br/>ท่าอากาศยานน่านนคร</div><img src="${escapeAttr(LOGO_URL)}" class="veh-logo" /><div class="veh-expire-box"><div class="veh-expire-label">หมดอายุ</div><div class="veh-expire-date">${escapeHtml(item.expireBig)}</div></div><div class="veh-info"><div>ทะเบียนควบคุมเลขที่ ${escapeHtml(item.controlNo)}</div><div>ใช้กับยานพาหนะประเภท ${escapeHtml(item.vehicleType)}</div><div>สังกัด ${escapeHtml(item.dept)}</div><div>วันที่ออกบัตร ${escapeHtml(item.issueDate)}</div><div>วันที่หมดอายุ ${escapeHtml(item.expireDate)}</div></div><div class="veh-zones-wrap">${item.zones.map((z) => `<div class="veh-zone-box">${escapeHtml(z)}</div>`).join('')}</div><div class="veh-plate-box"><div class="veh-plate-main">${escapeHtml(item.plateMain)}</div>${item.plateSub ? `<div class="veh-plate-sub">${escapeHtml(item.plateSub)}</div>` : ''}</div><div class="veh-signer-row"><div class="veh-signer-block">${sigHtml}<div>${escapeHtml(signerLabel)}<br/>ผู้ออกบัตร</div></div></div></div>`;
     }
+    front.appendChild(slot);
+  });
+
+  const back = document.getElementById('vehBackPage');
+  back.innerHTML = '';
+  const order = vehSwapBack ? [1, 0] : [0, 1];
+  order.forEach((idx) => {
+    const item = vehCards[idx];
+    const slot = document.createElement('div');
+    slot.className = 'veh-slot' + (idx === vehSelected ? ' selected-ring' : '');
+    slot.onclick = () => selectVehSlot(idx);
+
+    if (!item.active) {
+      slot.innerHTML = `<div class="veh-empty"><strong>หลังบล็อก ${idx + 1}</strong><span>(ว่าง)</span></div>`;
+    } else {
+      const rule2Text = item.kind === 'ชนิดชั่วคราว'
+        ? '2. ให้ใช้ได้กับยานพาหนะที่เข้าในเขตพื้นที่หวงห้ามเป็นการชั่วคราวเท่านั้น'
+        : '2. ให้ใช้ได้กับยานพาหนะที่เข้าในเขตพื้นที่หวงห้าม';
+
+      slot.innerHTML = `<div class="vehicle-back"><div><div class="veh-back-dates"><div>วันที่ออกบัตร ${escapeHtml(item.issueDate)}</div><div>วันหมดอายุ ${escapeHtml(item.expireDate || item.expireBig)}</div></div><div class="veh-back-title">คำเตือน</div><div class="veh-back-rules"><div>1. ต้องแสดงบัตรอนุญาตยานพาหนะนี้ ในบริเวณที่สามารถมองเห็นได้ชัดเจน</div><div>${rule2Text}</div><div>3. เมื่อบัตรสูญหายต้องแจ้งท่าอากาศยานน่านนครทันที</div><div>4. เมื่อสิ้นภารกิจต้องคืนบัตรให้แก่ท่าอากาศยานน่านนครทันที</div></div></div><div class="veh-back-footer">โปรดช่วยกันรักษาความปลอดภัย</div></div>`;
+    }
+
+    back.appendChild(slot);
+  });
+
+  applyVehPrintMode();
+  syncVehPlateInputs();
+}
 
     function triggerPrint() { window.print(); }
 
