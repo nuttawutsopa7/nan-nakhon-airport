@@ -1630,12 +1630,45 @@ window.newBatch = newBatch;
       renderVehList();
     }
 
-    function deleteVehBatch(id) {
-      saveVehBatches(getVehBatches().filter((x) => x.id !== id));
-      if (vehBatchId === id) vehBatchId = null;
-      renderVehList();
-    }
+   async function deleteVehBatch(id) {
+  if (!confirm('ต้องการลบชุดบัตรรถนี้ใช่หรือไม่?')) return;
 
+  const prevRows = getVehBatches();
+  const target = prevRows.find((x) => String(x.id) === String(id)) || null;
+
+  saveVehBatches(prevRows.filter((x) => String(x.id) !== String(id)));
+  if (String(vehBatchId) === String(id)) vehBatchId = null;
+  renderVehList();
+
+  const statusEl = document.getElementById('vehStatus');
+  if (statusEl) statusEl.textContent = 'กำลังลบชุดบัตรรถ...';
+
+  const isUuid = typeof id === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+  if (supabaseClient && isUuid) {
+    try {
+      const { error } = await supabaseClient
+        .from(SUPABASE_BATCHES_TABLE)
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+      if (typeof refreshBatchList === 'function') refreshBatchList();
+      if (statusEl) statusEl.textContent = 'ลบชุดบัตรรถแล้ว';
+    } catch (err) {
+      console.error('deleteVehBatch Supabase error:', err);
+      if (target) {
+        const restored = [target, ...getVehBatches().filter((x) => String(x.id) !== String(id))];
+        saveVehBatches(restored);
+        renderVehList();
+      }
+      alert(`ลบบน Supabase ไม่สำเร็จ: ${err.message}`);
+    }
+  } else {
+    if (statusEl) statusEl.textContent = 'ลบชุดบัตรรถในเครื่องแล้ว';
+  }
+}
+window.deleteVehBatch = deleteVehBatch;
     function exportVehJson() {
       const name = document.getElementById('inpVehBatchName').value.trim() || 'ชุดบัตรรถ';
       const data = { type: 'nan_vehicle2_batch_v1', batch_name: name, status: vehBatchStatus, cards: vehCards };
