@@ -1468,30 +1468,89 @@ window.newBatch = newBatch;
       bar.innerHTML = `<span class="summary-chip">ใช้งาน ${activeCount}/2 บล็อก</span><span class="summary-chip">ขาว ${whiteCount}</span><span class="summary-chip">เหลือง ${yellowCount}</span><span class="summary-chip">น้ำเงิน ${blueCount}</span>`;
     }
 
-    function saveVehBatch(forceStatus) {
-      const nameInput = document.getElementById('inpVehBatchName');
-      vehBatchStatus = forceStatus || vehBatchStatus || 'draft';
-      updateVehStatusBadge();
-      const name = nameInput.value.trim() || `ชุดบัตรรถ ${new Date().toLocaleString('th-TH')}`;
-      nameInput.value = name;
-      const list = getVehBatches();
-      const id = vehBatchId || `v2_${Date.now()}`;
-      vehBatchId = id;
-      const rec = {
-        id,
-        batch_name: name,
-        status: vehBatchStatus,
-        search_summary: buildVehSearchSummary(vehCards),
-        cards: JSON.parse(JSON.stringify(vehCards)),
-        updated_at: new Date().toISOString()
-      };
-      const idx = list.findIndex((x) => x.id === id);
-      if (idx >= 0) list[idx] = rec; else list.unshift(rec);
-      saveVehBatches(list);
+    async function saveVehBatch(forceStatus) {
+  const nameInput = document.getElementById('inpVehBatchName');
+  vehBatchStatus = forceStatus || vehBatchStatus || 'draft';
+  updateVehStatusBadge();
+
+  const name = nameInput.value.trim() || `ชุดบัตรรถ ${new Date().toLocaleString('th-TH')}`;
+  nameInput.value = name;
+
+  const isUuid = typeof vehBatchId === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(vehBatchId);
+
+  const localId = vehBatchId || `v2_${Date.now()}`;
+  const cardsSnapshot = JSON.parse(JSON.stringify(vehCards));
+  const summary = buildVehSearchSummary(vehCards);
+  const nowIso = new Date().toISOString();
+
+  const list = getVehBatches();
+  const rec = {
+    id: localId,
+    batch_name: name,
+    status: vehBatchStatus,
+    search_summary: summary,
+    cards: cardsSnapshot,
+    updated_at: nowIso
+  };
+  const idx = list.findIndex((x) => String(x.id) === String(localId));
+  if (idx >= 0) list[idx] = rec;
+  else list.unshift(rec);
+  vehBatchId = localId;
+  saveVehBatches(list);
+  saveVehAuto();
+  renderVehList();
+
+  const statusEl = document.getElementById('vehStatus');
+  if (statusEl) {
+    statusEl.textContent = vehBatchStatus === 'completed'
+      ? 'บันทึกเสร็จสิ้นแล้ว (กำลังซิงก์ Supabase...)'
+      : 'บันทึกฉบับร่างแล้ว (กำลังซิงก์ Supabase...)';
+  }
+
+  if (!supabaseClient) return;
+
+  const payload = {
+    batch_name: `[รถ] ${name}`,
+    status: vehBatchStatus,
+    global_signer: globalSigner,
+    global_signer_sig: globalSignerSig,
+    global_signer_height: globalSignerHeight,
+    show_signer_sig: showGlobalSignerSig,
+    search_summary: `[รถ] ${summary}`,
+    cards_json: { mode: 'vehicle', cards: cardsSnapshot },
+    updated_at: nowIso
+  };
+
+  try {
+    const query = supabaseClient.from(SUPABASE_BATCHES_TABLE);
+    const { data: rows, error } = isUuid
+      ? await query.update(payload).eq('id', vehBatchId).select()
+      : await query.insert(payload).select();
+    if (error) throw error;
+
+    const savedId = rows?.[0]?.id;
+    if (savedId) {
+      const updatedList = getVehBatches().map((x) =>
+        String(x.id) === String(localId) ? { ...x, id: savedId } : x
+      );
+      vehBatchId = savedId;
+      saveVehBatches(updatedList);
       saveVehAuto();
-      document.getElementById('vehStatus').textContent = vehBatchStatus === 'completed' ? 'บันทึกเสร็จสิ้นในเครื่องแล้ว' : 'บันทึกฉบับร่างในเครื่องแล้ว';
       renderVehList();
     }
+
+    if (typeof refreshBatchList === 'function') refreshBatchList();
+    if (statusEl) {
+      statusEl.textContent = vehBatchStatus === 'completed'
+        ? 'บันทึกเสร็จสิ้นไปยัง Supabase แล้ว'
+        : 'บันทึกฉบับร่างไปยัง Supabase แล้ว';
+    }
+  } catch (err) {
+    console.error('Supabase saveVehBatch error:', err);
+    if (statusEl) statusEl.textContent = 'บันทึกในเครื่องแล้ว (ซิงก์ Supabase ไม่สำเร็จ)';
+  }
+}
 
     function duplicateVehBatch() {
       const baseName = document.getElementById('inpVehBatchName').value.trim() || 'ชุดบัตรรถ';
